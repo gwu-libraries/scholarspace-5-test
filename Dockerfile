@@ -47,8 +47,8 @@ WORKDIR /app/scholarspace
 ENV PATH="/app/scholarspace:$PATH" \
     RAILS_ROOT="/app/scholarspace" \
     RAILS_SERVE_STATIC_FILES="1" \
-    VALKYRIE_METADATA_ADAPTER="fedora_metadata" \
-    VALKYRIE_STORAGE_ADAPTER="fedora_storage" \
+    VALKYRIE_METADATA_ADAPTER="pg_metadata" \
+    VALKYRIE_STORAGE_ADAPTER="versioned_disk_storage" \
     LD_PRELOAD="/usr/local/lib/libjemalloc.so.2"
 
 FROM scholarspace-runtime-base AS scholarspace-builder-base
@@ -81,7 +81,12 @@ ARG BUILD_ENV
 
 USER root
 
-RUN apk --no-cache add nodejs yarn
+ARG NODEJS_APK_VERSION=22
+ARG YARN_APK_VERSION=1.22.22
+
+RUN apk --no-cache add \
+      "nodejs~$NODEJS_APK_VERSION" \
+      "yarn~$YARN_APK_VERSION"
 
 USER app
 
@@ -95,8 +100,8 @@ COPY --chown=app:app . ./
 
 RUN if [ "$BUILD_ENV" = "prod" ]; then \
       yarn build:prod; \
-    elif [ "$BUILD_ENV" = "dev" ] || [ "$BUILD_ENV" = "test" ]; then \
-      yarn build:dev || true; \
+    elif [ "$BUILD_ENV" = "test" ]; then \
+      yarn build:dev; \
     fi
 
 RUN if [ "$BUILD_ENV" = "prod" ]; then \
@@ -155,8 +160,8 @@ WORKDIR /app/scholarspace
 ENV PATH="/app/scholarspace:$PATH" \
     RAILS_ROOT="/app/scholarspace" \
     RAILS_SERVE_STATIC_FILES="1" \
-    VALKYRIE_METADATA_ADAPTER="fedora_metadata" \
-    VALKYRIE_STORAGE_ADAPTER="fedora_storage" \
+    VALKYRIE_METADATA_ADAPTER="pg_metadata" \
+    VALKYRIE_STORAGE_ADAPTER="versioned_disk_storage" \
     LD_PRELOAD="/usr/local/lib/libjemalloc.so.2"
 
 COPY --from=scholarspace-web-builder --chown=app:app /usr/local/bundle /usr/local/bundle
