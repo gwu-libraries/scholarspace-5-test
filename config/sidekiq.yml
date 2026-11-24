@@ -1,6 +1,7 @@
 ---
 :concurrency: 2
 :queues:
+  - [sidekiq_scaler, 2]
   - [batch, 2]
   - [default, 1]
 

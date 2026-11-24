@@ -31,10 +31,10 @@ Sidekiq.configure_server do |config|
     redis_password: redis_config[:password].presence
   )
 
-  pressure_check_stop = false
+  monitoring_stop = false
 
-  config.on(:quiet) { pressure_check_stop = true }
-  config.on(:shutdown) { pressure_check_stop = true }
+  config.on(:quiet) { monitoring_stop = true }
+  config.on(:shutdown) { monitoring_stop = true }
 
   config.on(:startup) do
     pool = ENV.fetch('SIDEKIQ_WORKER_POOL', 'default')
@@ -44,9 +44,22 @@ Sidekiq.configure_server do |config|
       "sidekiq_profile_start pool=#{pool} queues=#{queue_names.join(',')}"
     )
 
+    if pool == 'default' && ENV['SIDEKIQ_SCALER_POOLS'].present?
+      scaler_schedule = Sidekiq::Cron::Job.new(
+        name: "#{ENV.fetch('SIDEKIQ_SCALER_KEY')}:tick",
+        cron: '* * * * *',
+        class: 'ScaleSidekiqPoolsJob',
+        active_job: true,
+        queue: 'sidekiq_scaler'
+      )
+      unless scaler_schedule.save
+        raise "Cannot schedule Sidekiq pool scaler: #{scaler_schedule.errors.join(', ')}"
+      end
+    end
+
     Thread.new do
       loop do
-        break if pressure_check_stop
+        break if monitoring_stop
 
         begin
           queue_snapshots = queue_names.map do |queue_name|
