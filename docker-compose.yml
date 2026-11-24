@@ -64,30 +64,6 @@ services:
     image: bitnami/memcached
     restart: always
 
-  fedora:
-    image: fcrepo/fcrepo:6.5.1-tomcat9
-    restart: always
-    environment:
-      - >-
-        CATALINA_OPTS=-Dfcrepo.home=/fcrepo-home -Djava.awt.headless=true -Dfile.encoding=UTF-8
-        -server -Xms1G -Xmx2G -XX:NewSize=256m -XX:MaxNewSize=1G
-        -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/data/mem
-        -Dorg.apache.tomcat.util.buf.UDecoder.ALLOW_ENCODED_SLASH=true
-        -Dfcrepo.pid.minter.length=2 -Dfcrepo.pid.minter.count=4
-        -Dfcrepo.jms.enabled=false -Dfcrepo.metrics.enable=true
-        -Dfcrepo.db.url=jdbc:h2:/fcrepo-home/data/fcrepo-h2\;FILE_LOCK=FILE
-      - JAVA_OPTS=-Dorg.apache.tomcat.util.buf.UDecoder.ALLOW_ENCODED_SLASH=true -Dfcrepo.pid.minter.length=2 -Dfcrepo.pid.minter.count=4
-    volumes:
-      - type: volume
-        source: fedora
-        target: /fcrepo-home
-    healthcheck:
-      test: ["CMD-SHELL", "wget --spider --quiet --http-user=fedoraAdmin --http-password=fedoraAdmin http://localhost:8080/fcrepo/ || exit 1"]
-      interval: 20s
-      timeout: 10s
-      retries: 20
-      start_period: 40s
-
   fits:
     build:
       dockerfile: Dockerfile-fits
@@ -125,5 +101,4 @@ volumes:
   uploads:
   tmp:
   redis:
-  fedora:
   solr_home:
