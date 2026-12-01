@@ -84,7 +84,7 @@ module Hyrax
         # extract the term name from the rendering_predicate (it might be after the final / or #)
         attribute :rendering_ids, Solr::Array, Hyrax.config.rendering_predicate.value.split(/#|\/|,/).last + "_ssim"
         attribute :thumbnail_id, Solr::String, "hasRelatedImage_ssim"
-        attribute :thumbnail_path, Solr::String, CatalogController.blacklight_config.index.thumbnail_field
+        attribute :thumbnail_path, Solr::String, 'thumbnail_path_ss'
         attribute :label, Solr::String, "label_tesim"
         attribute :file_format, Solr::String, "file_format_tesim"
         attribute :suppressed?, Solr::String, "suppressed_bsi"
