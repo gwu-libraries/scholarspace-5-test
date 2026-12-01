@@ -4,5 +4,14 @@
 
 <% if controller_name == 'catalog' %>
   <%= tag.meta name: 'catalog-range-order-error', content: t('catalog.range_validation.reversed') %>
-  <%= javascript_pack_tag 'catalog-bundler', defer: true %>
+<% end %>
+
+<%
+  head_packs = []
+  head_packs << 'catalog-bundler' if controller_name == 'catalog'
+  head_packs << 'work-thumbnail-bundler' if %w[catalog homepage].include?(controller_name)
+%>
+<% if head_packs.any? %>
+  <%= stylesheet_pack_tag 'work-thumbnail-bundler' if head_packs.include?('work-thumbnail-bundler') %>
+  <%= javascript_pack_tag(*head_packs, defer: true) %>
 <% end %>
