@@ -3,12 +3,17 @@
 class CatalogController < ApplicationController
   include BlacklightRangeLimit::ControllerOverride
   include Hydra::Catalog
-  include Hydra::Controller::ControllerBehavior
+  include BlacklightIiifSearch::Controller
+  include CatalogRangeValidation
 
-  # This filter applies the hydra access controls
+  self.repository_site = nil
+  self.search_state_class = Hyrax::SearchState
+
   before_action :enforce_show_permissions, only: :show
-  before_action :validate_catalog_ranges, only: :index
-  before_action :validate_distribution_range, only: :range_limit
+
+  def self.local_prefixes
+    super + ['catalog']
+  end
 
   def self.uploaded_field
     'system_create_dtsi'
@@ -18,11 +23,7 @@ class CatalogController < ApplicationController
     'system_modified_dtsi'
   end
 
-  # CatalogController-scope behavior and configuration for BlacklightIiifSearch
-  include BlacklightIiifSearch::Controller
-
   configure_blacklight do |config|
-    # configuration for Blacklight IIIF Content Search
     config.iiif_search = {
       full_text_field: 'all_text_tsimv',
       object_relation_field: 'parent_work_id_ssim',
@@ -32,69 +33,31 @@ class CatalogController < ApplicationController
     config.view.gallery.document_component = Blacklight::Gallery::DocumentComponent
     config.view.masonry.document_component = Blacklight::Gallery::DocumentComponent
     config.view.slideshow.document_component = Blacklight::Gallery::SlideshowComponent
-
     config.show.tile_source_field = :content_metadata_image_iiif_info_ssm
     config.show.partials.insert(1, :openseadragon)
     config.search_builder_class = CatalogSearchBuilder
-
-    # Show gallery view
-    # config.view.gallery.partials = %i[index_header index]
-    # config.view.slideshow.partials = [:index]
-
-    # Because too many times on Samvera tech people raise a problem regarding a failed query to SOLR.
-    # Often, it's because they inadvertently exceeded the character limit of a GET request.
     config.http_method = Hyrax.config.solr_default_method
-
-    ## Default parameters to send to solr for all search-like requests. See also SolrHelper#solr_search_params
     config.default_solr_params = {
       qt: 'search',
       rows: 10,
-      qf:
-        'title_tesim description_tesim creator_tesim keyword_tesim all_text_tsimv'
+      qf: 'title_tesim description_tesim creator_tesim keyword_tesim all_text_tsimv'
     }
 
-    # solr field configuration for document/show views
     config.index.title_field = 'title_tesim'
     config.index.display_type_field = 'has_model_ssim'
     config.index.thumbnail_field = 'thumbnail_path_ss'
 
-    config.add_results_document_tool(
-      :bookmark,
-      partial: 'bookmark_control',
-      if: :render_bookmarks_control?
-    )
-    config.add_results_collection_tool(:sort_widget)
-    config.add_results_collection_tool(:per_page_widget)
-    config.add_results_collection_tool(:view_type_group)
-    config.add_show_tools_partial(
-      :bookmark,
-      partial: 'bookmark_control',
-      if: :render_bookmarks_control?
-    )
-    config.add_show_tools_partial(
-      :email,
-      callback: :email_action,
-      validator: :validate_email_params
-    )
-    config.add_show_tools_partial(
-      :sms,
-      if: :render_sms_action?,
-      callback: :sms_action,
-      validator: :validate_sms_params
-    )
-    config.add_show_tools_partial(:citation)
-    config.add_nav_action(
-      :bookmark,
-      partial: 'blacklight/nav/bookmark',
-      if: :render_bookmarks_control?
-    )
-    config.add_nav_action(
-      :search_history,
-      partial: 'blacklight/nav/search_history'
-    )
+    config.add_results_document_tool :bookmark, partial: 'bookmark_control', if: :render_bookmarks_control?
+    config.add_results_collection_tool :sort_widget
+    config.add_results_collection_tool :per_page_widget
+    config.add_results_collection_tool :view_type_group
+    config.add_show_tools_partial :bookmark, partial: 'bookmark_control', if: :render_bookmarks_control?
+    config.add_show_tools_partial :email, callback: :email_action, validator: :validate_email_params
+    config.add_show_tools_partial :sms, if: :render_sms_action?, callback: :sms_action, validator: :validate_sms_params
+    config.add_show_tools_partial :citation
+    config.add_nav_action :bookmark, partial: 'blacklight/nav/bookmark', if: :render_bookmarks_control?
+    config.add_nav_action :search_history, partial: 'blacklight/nav/search_history'
 
-    # solr fields that will be treated as facets by the blacklight application
-    #   The ordering of the field names is the order of the display
     config.add_facet_field 'human_readable_type_sim', label: 'Type', limit: 5
     config.add_facet_field 'resource_type_sim', label: 'Resource Type', limit: 5
     config.add_facet_field 'creator_sim', label: 'Creator', limit: 5
@@ -104,313 +67,143 @@ class CatalogController < ApplicationController
     config.add_facet_field 'language_sim', limit: 5
     config.add_facet_field 'based_near_label_sim', limit: 5
     config.add_facet_field 'publisher_sim', limit: 5
-    config.add_facet_field 'file_format_sim', limit: 5
     config.add_facet_field 'member_of_collection_ids_ssim',
                            limit: 5,
                            label: 'Collections',
                            helper_method: :collection_title_by_id
-    config.add_facet_field "year_created_isim", label: "Date Created",
-                            range: {
-                              num_segments: 20,
-                              max_value: 2500
-                            }
-
-    # The generic_type and depositor are not displayed on the facet list
-    # They are used to give a label to the filters that comes from the user profile
+    config.add_facet_field 'year_created_isim', label: 'Date Created',
+                           range: { num_segments: 20, max_value: 2500 }
     config.add_facet_field 'generic_type_sim', if: false
     config.add_facet_field 'depositor_ssim', label: 'Depositor', if: false
-
-    # Have BL send all facet field names to Solr, which has been the default
-    # previously. Simply remove these lines if you'd rather use Solr request
-    # handler defaults, or have no facets.
     config.add_facet_fields_to_solr_request!
 
-    # solr fields to be displayed in the index (search results) view
-    #   The ordering of the field names is the order of the display
-    config.add_index_field 'title_tesim',
-                           label: 'Title',
-                           itemprop: 'name',
-                           if: false
-    config.add_index_field 'description_tesim',
-                           label: 'Description',
-                           itemprop: 'description',
+    config.add_index_field 'title_tesim', label: 'Title', itemprop: 'name', if: false
+    config.add_index_field 'description_tesim', label: 'Description', itemprop: 'description',
                            helper_method: :render_catalog_description
-    config.add_index_field 'abstract_tesim',
-                           label: 'Abstract',
-                           itemprop: 'description',
+    config.add_index_field 'abstract_tesim', label: 'Abstract', itemprop: 'description',
                            helper_method: :render_catalog_description
-    config.add_index_field 'keyword_tesim',
-                           itemprop: 'keywords',
-                           link_to_facet: 'keyword_sim'
-    config.add_index_field 'subject_tesim',
-                           itemprop: 'about',
-                           link_to_facet: 'subject_sim'
-    config.add_index_field 'creator_tesim',
-                           itemprop: 'creator',
-                           link_to_facet: 'creator_sim'
-    config.add_index_field 'contributor_tesim',
-                           itemprop: 'contributor',
-                           link_to_facet: 'contributor_sim'
-    config.add_index_field 'proxy_depositor_ssim',
-                           label: 'Depositor',
-                           helper_method: :link_to_profile
-    config.add_index_field 'publisher_tesim',
-                           itemprop: 'publisher',
-                           link_to_facet: 'publisher_sim'
-    config.add_index_field 'based_near_label_tesim',
-                           itemprop: 'contentLocation',
-                           link_to_facet: 'based_near_label_sim'
-    config.add_index_field 'language_tesim',
-                           itemprop: 'inLanguage',
-                           link_to_facet: 'language_sim'
-    config.add_index_field 'date_uploaded_dtsi',
-                           itemprop: 'datePublished',
-                           helper_method: :human_readable_date
-    config.add_index_field 'date_created_tesim', itemprop: 'dateCreated'
-    config.add_index_field 'license_tesim', helper_method: :license_links
-    config.add_index_field 'resource_type_tesim',
-                           label: 'Resource Type',
-                           link_to_facet: 'resource_type_sim'
-    config.add_index_field 'file_format_tesim', link_to_facet: 'file_format_sim'
-    config.add_index_field 'identifier_tesim',
-                           helper_method: :index_field_link,
-                           field_name: 'identifier'
+    config.add_index_field 'keyword_tesim', label: 'Keyword', itemprop: 'keywords', link_to_facet: 'keyword_sim'
+    config.add_index_field 'subject_tesim', label: 'Subject', itemprop: 'about', link_to_facet: 'subject_sim'
+    config.add_index_field 'creator_tesim', label: 'Creator', itemprop: 'creator', link_to_facet: 'creator_sim'
+    config.add_index_field 'contributor_tesim', label: 'Contributor', itemprop: 'contributor', link_to_facet: 'contributor_sim'
+    config.add_index_field 'proxy_depositor_ssim', label: 'Depositor', helper_method: :link_to_profile
+    config.add_index_field 'publisher_tesim', label: 'Publisher', itemprop: 'publisher', link_to_facet: 'publisher_sim'
+    config.add_index_field 'based_near_label_tesim', label: 'Location', itemprop: 'contentLocation', link_to_facet: 'based_near_label_sim'
+    config.add_index_field 'language_tesim', label: 'Language', itemprop: 'inLanguage', link_to_facet: 'language_sim'
+    config.add_index_field 'date_uploaded_dtsi', label: 'Date Uploaded', itemprop: 'datePublished', helper_method: :human_readable_date
+    config.add_index_field 'date_created_tesim', label: 'Date Created', itemprop: 'dateCreated'
+    config.add_index_field 'license_tesim', label: 'License', helper_method: :license_links
+    config.add_index_field 'resource_type_tesim', label: 'Resource Type', link_to_facet: 'resource_type_sim'
+    config.add_index_field 'identifier_tesim', label: 'Identifier', helper_method: :index_field_link, field_name: 'identifier'
     config.add_index_field Hydra.config.permissions.embargo.release_date,
-                           label: 'Embargo release date',
-                           helper_method: :human_readable_date
+                           label: 'Embargo release date', helper_method: :human_readable_date
     config.add_index_field Hydra.config.permissions.lease.expiration_date,
-                           label: 'Lease expiration date',
-                           helper_method: :human_readable_date
+                           label: 'Lease expiration date', helper_method: :human_readable_date
+    config.add_index_field 'gw_affiliation_tesim', label: 'GW Affiliation'
+    config.add_index_field 'doi_tesim', label: 'DOI'
+    config.add_index_field 'degree_tesim', label: 'Degree'
+    config.add_index_field 'advisor_tesim', label: 'Advisor'
+    config.add_index_field 'committee_member_tesim', label: 'Committee Member'
+    config.add_index_field 'volume_tesim', label: 'Volume'
+    config.add_index_field 'issue_tesim', label: 'Issue'
 
-    # solr fields to be displayed in the show (single result) view
-    #   The ordering of the field names is the order of the display
-    config.add_show_field 'title_tesim'
-    config.add_show_field 'description_tesim'
-    config.add_show_field 'keyword_tesim'
-    config.add_show_field 'subject_tesim'
-    config.add_show_field 'creator_tesim'
-    config.add_show_field 'contributor_tesim'
-    config.add_show_field 'publisher_tesim'
-    config.add_show_field 'based_near_label_tesim'
-    config.add_show_field 'language_tesim'
-    config.add_show_field 'date_uploaded_tesim'
-    config.add_show_field 'date_modified_tesim'
-    config.add_show_field 'date_created_tesim'
-    config.add_show_field 'rights_statement_tesim'
-    config.add_show_field 'license_tesim'
+    config.add_show_field 'title_tesim', label: 'Title'
+    config.add_show_field 'description_tesim', label: 'Description'
+    config.add_show_field 'keyword_tesim', label: 'Keyword'
+    config.add_show_field 'subject_tesim', label: 'Subject'
+    config.add_show_field 'creator_tesim', label: 'Creator'
+    config.add_show_field 'contributor_tesim', label: 'Contributor'
+    config.add_show_field 'publisher_tesim', label: 'Publisher'
+    config.add_show_field 'based_near_label_tesim', label: 'Location'
+    config.add_show_field 'language_tesim', label: 'Language'
+    config.add_show_field 'date_uploaded_dtsi', label: 'Date Uploaded'
+    config.add_show_field 'date_modified_dtsi', label: 'Date Modified'
+    config.add_show_field 'date_created_tesim', label: 'Date Created'
+    config.add_show_field 'rights_statement_tesim', label: 'Rights Statement'
+    config.add_show_field 'license_tesim', label: 'License'
     config.add_show_field 'resource_type_tesim', label: 'Resource Type'
-    config.add_show_field 'format_tesim'
-    config.add_show_field 'identifier_tesim'
+    config.add_show_field 'identifier_tesim', label: 'Identifier'
+    config.add_show_field 'abstract_tesim', label: 'Abstract'
+    config.add_show_field 'gw_affiliation_tesim', label: 'GW Affiliation'
+    config.add_show_field 'doi_tesim', label: 'DOI'
+    config.add_show_field 'degree_tesim', label: 'Degree'
+    config.add_show_field 'advisor_tesim', label: 'Advisor'
+    config.add_show_field 'committee_member_tesim', label: 'Committee Member'
+    config.add_show_field 'volume_tesim', label: 'Volume'
+    config.add_show_field 'issue_tesim', label: 'Issue'
 
-    # "fielded" search configuration. Used by pulldown among other places.
-    # For supported keys in hash, see rdoc for Blacklight::SearchFields
-    #
-    # Search fields will inherit the :qt solr request handler from
-    # config[:default_solr_parameters], OR can specify a different one
-    # with a :qt key/value. Below examples inherit, except for subject
-    # that specifies the same :qt as default for our own internal
-    # testing purposes.
-    #
-    # The :key is what will be used to identify this BL search field internally,
-    # as well as in URLs -- so changing it after deployment may break bookmarked
-    # urls.  A display label will be automatically calculated from the :key,
-    # or can be specified manually to be different.
-    #
-    # This one uses all the defaults set by the solr request handler. Which
-    # solr request handler? The one set in config[:default_solr_parameters][:qt],
-    # since we aren't specifying it otherwise.
-    config.add_search_field(
-      'all_fields',
-      label: 'All Fields',
-      include_in_advanced_search: false,
-      advanced_parse: false
-    ) do |field|
-      all_names = config.show_fields.values.map(&:field).join(' ')
-      title_name = 'title_tesim'
-      field.solr_parameters = {
-        qf: "#{all_names} file_format_tesim all_text_tsimv",
-        pf: title_name.to_s
-      }
+    config.add_search_field 'all_fields', label: 'All Fields',
+                            include_in_advanced_search: false, advanced_parse: false do |field|
+      # Exclude date point fields (*_dtsi): they are not keyword-searchable and
+      # cause Solr's highlighter to fail with "Invalid Date String" errors
+      all_names = config.show_fields.values.map(&:field).reject { |f| f.end_with?('_dtsi') }.join(' ')
+      field.solr_parameters = { qf: "#{all_names} all_text_tsimv", pf: 'title_tesim' }
     end
 
-    # Now we see how to over-ride Solr request handler defaults, in this
-    # case for a BL "search field", which is really a dismax aggregate
-    # of Solr search fields.
-    # creator, title, description, publisher, date_created,
-    # subject, language, resource_type, format, identifier, based_near,
-    config.add_search_field('contributor') do |field|
-      # solr_parameters hash are sent to Solr as ordinary url query params.
-
-      # :solr_local_parameters will be sent using Solr LocalParams
-      # syntax, as eg {! qf=$title_qf }. This is neccesary to use
-      # Solr parameter de-referencing like $title_qf.
-      # See: http://wiki.apache.org/solr/LocalParams
-      solr_name = 'contributor_tesim'
-      field.solr_local_parameters = { qf: solr_name, pf: solr_name }
+    config.add_search_field 'contributor' do |field|
+      field.solr_local_parameters = { qf: 'contributor_tesim', pf: 'contributor_tesim' }
     end
-
-    config.add_search_field('creator') do |field|
-      solr_name = 'creator_tesim'
-      field.solr_local_parameters = { qf: solr_name, pf: solr_name }
+    config.add_search_field 'creator' do |field|
+      field.solr_local_parameters = { qf: 'creator_tesim', pf: 'creator_tesim' }
     end
-
-    config.add_search_field('title') do |field|
-      solr_name = 'title_tesim'
-      field.solr_local_parameters = { qf: solr_name, pf: solr_name }
+    config.add_search_field 'title' do |field|
+      field.solr_local_parameters = { qf: 'title_tesim', pf: 'title_tesim' }
     end
-
-    config.add_search_field('description') do |field|
+    config.add_search_field 'description' do |field|
       field.label = 'Description'
-      solr_name = 'description_tesim'
-      field.solr_local_parameters = { qf: solr_name, pf: solr_name }
+      field.solr_local_parameters = { qf: 'description_tesim', pf: 'description_tesim' }
     end
-
-    config.add_search_field('publisher') do |field|
-      solr_name = 'publisher_tesim'
-      field.solr_local_parameters = { qf: solr_name, pf: solr_name }
+    config.add_search_field 'publisher' do |field|
+      field.solr_local_parameters = { qf: 'publisher_tesim', pf: 'publisher_tesim' }
     end
-
-    config.add_search_field('date_created') do |field|
-      solr_name = 'created_tesim'
-      field.solr_local_parameters = { qf: solr_name, pf: solr_name }
+    config.add_search_field 'date_created' do |field|
+      field.solr_local_parameters = { qf: 'created_tesim', pf: 'created_tesim' }
     end
-
-    config.add_search_field('subject') do |field|
-      solr_name = 'subject_tesim'
-      field.solr_local_parameters = { qf: solr_name, pf: solr_name }
+    config.add_search_field 'subject' do |field|
+      field.solr_local_parameters = { qf: 'subject_tesim', pf: 'subject_tesim' }
     end
-
-    config.add_search_field('language') do |field|
-      solr_name = 'language_tesim'
-      field.solr_local_parameters = { qf: solr_name, pf: solr_name }
+    config.add_search_field 'language' do |field|
+      field.solr_local_parameters = { qf: 'language_tesim', pf: 'language_tesim' }
     end
-
-    config.add_search_field('resource_type') do |field|
-      solr_name = 'resource_type_tesim'
-      field.solr_local_parameters = { qf: solr_name, pf: solr_name }
+    config.add_search_field 'resource_type' do |field|
+      field.solr_local_parameters = { qf: 'resource_type_tesim', pf: 'resource_type_tesim' }
     end
-
-    config.add_search_field('format') do |field|
-      solr_name = 'format_tesim'
-      field.solr_local_parameters = { qf: solr_name, pf: solr_name }
+    config.add_search_field 'identifier' do |field|
+      field.solr_local_parameters = { qf: 'id_tesim', pf: 'id_tesim' }
     end
-
-    config.add_search_field('identifier') do |field|
-      solr_name = 'id_tesim'
-      field.solr_local_parameters = { qf: solr_name, pf: solr_name }
-    end
-
-    config.add_search_field('based_near') do |field|
+    config.add_search_field 'based_near' do |field|
       field.label = 'Location'
-      solr_name = 'based_near_label_tesim'
-      field.solr_local_parameters = { qf: solr_name, pf: solr_name }
+      field.solr_local_parameters = { qf: 'based_near_label_tesim', pf: 'based_near_label_tesim' }
+    end
+    config.add_search_field 'keyword' do |field|
+      field.solr_local_parameters = { qf: 'keyword_tesim', pf: 'keyword_tesim' }
+    end
+    config.add_search_field 'depositor' do |field|
+      field.solr_local_parameters = { qf: 'depositor_ssim', pf: 'depositor_ssim' }
+    end
+    config.add_search_field 'rights_statement' do |field|
+      field.solr_local_parameters = { qf: 'rights_statement_tesim', pf: 'rights_statement_tesim' }
+    end
+    config.add_search_field 'license' do |field|
+      field.solr_local_parameters = { qf: 'license_tesim', pf: 'license_tesim' }
+    end
+    config.add_search_field 'all_text' do |field|
+      field.solr_local_parameters = { qf: 'all_text_tsimv', pf: 'all_text_tsimv' }
     end
 
-    config.add_search_field('keyword') do |field|
-      solr_name = 'keyword_tesim'
-      field.solr_local_parameters = { qf: solr_name, pf: solr_name }
-    end
-
-    config.add_search_field('depositor') do |field|
-      solr_name = 'depositor_ssim'
-      field.solr_local_parameters = { qf: solr_name, pf: solr_name }
-    end
-
-    config.add_search_field('rights_statement') do |field|
-      solr_name = 'rights_statement_tesim'
-      field.solr_local_parameters = { qf: solr_name, pf: solr_name }
-    end
-
-    config.add_search_field('license') do |field|
-      solr_name = 'license_tesim'
-      field.solr_local_parameters = { qf: solr_name, pf: solr_name }
-    end
-
-    config.add_search_field('all_text') do |field|
-      solr_name = 'all_text_tsimv'
-      field.solr_local_parameters = { qf: solr_name, pf: solr_name }
-    end
-
-    # "sort results by" select (pulldown)
-    # label in pulldown is followed by the name of the SOLR field to sort by and
-    # whether the sort is ascending or descending (it must be asc or desc
-    # except in the relevancy case).
-    # label is key, solr field is value
-    config.add_sort_field "score desc, #{uploaded_field} desc",
-                          label: 'relevance'
-    config.add_sort_field "#{uploaded_field} desc",
-                          label: "date uploaded \u25BC"
+    config.add_sort_field "score desc, #{uploaded_field} desc", label: 'relevance'
+    config.add_sort_field "#{uploaded_field} desc", label: "date uploaded \u25BC"
     config.add_sort_field "#{uploaded_field} asc", label: "date uploaded \u25B2"
-    config.add_sort_field "#{modified_field} desc",
-                          label: "date modified \u25BC"
+    config.add_sort_field "#{modified_field} desc", label: "date modified \u25BC"
     config.add_sort_field "#{modified_field} asc", label: "date modified \u25B2"
-
-    # If there are more than this many search results, no spelling ("did you
-    # mean") suggestion is offered.
     config.spell_max = 5
   end
 
-  # disable the bookmark control from displaying in gallery view
-  # Hyrax doesn't show any of the default controls on the list view, so
-  # this method is not called in that context.
+  def search_action_url(options = {})
+    search_catalog_url(options.except(:controller, :action))
+  end
+
   def render_bookmarks_control?
     false
-  end
-
-  private
-
-  def validate_catalog_ranges
-    return unless params.key?(:range)
-
-    ranges = params[:range]
-    invalid_fields = {}
-    if ranges.is_a?(ActionController::Parameters)
-      ranges.each_pair do |field, bounds|
-        config = blacklight_config.facet_fields[field]
-        if field.start_with?('-') && blacklight_config.facet_fields[field.delete_prefix('-')]&.range
-          invalid_fields[field] = :invalid_year unless bounds.is_a?(Array) && bounds.all? { |value| value.is_a?(String) }
-          next
-        end
-        error = config&.range ? range_validation_error(bounds, config) : :invalid_year
-        invalid_fields[field] = error if error
-      end
-      return if invalid_fields.empty?
-    end
-
-    search_params = params.to_unsafe_h.except('controller', 'action')
-    if invalid_fields.any?
-      invalid_fields.each_key { |field| search_params['range'].delete(field) }
-      search_params.delete('range') if search_params['range'].empty?
-    else
-      search_params.delete('range')
-    end
-    search_params.delete('page')
-    message = I18n.t("catalog.range_validation.#{invalid_fields.values.first || :invalid_year}")
-    redirect_to search_catalog_path(search_params.symbolize_keys), alert: message
-  end
-
-  def validate_distribution_range
-    config = blacklight_config.facet_fields[params[:range_field]]
-    return unless config&.range
-
-    bounds = ActionController::Parameters.new(begin: params[:range_start], end: params[:range_end])
-    error = range_validation_error(bounds, config, required: true)
-    render plain: I18n.t("catalog.range_validation.#{error}"), status: :unprocessable_entity if error
-  end
-
-  def range_validation_error(bounds, config, required: false)
-    return :invalid_year unless bounds.is_a?(ActionController::Parameters)
-
-    years = %w[begin end].map do |key|
-      value = bounds[key]
-      next if !required && (value.nil? || value == '')
-      return :invalid_year unless value.is_a?(String) && value.match?(/\A[+-]?\d+\z/)
-
-      year = value.to_i
-      return :invalid_year unless year.between?(config.range_config[:min_value], config.range_config[:max_value])
-
-      year
-    end
-    :reversed if years.all? && years.first > years.last
   end
 end
