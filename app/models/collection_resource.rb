@@ -28,7 +28,7 @@ class CollectionResource < Hyrax::PcdmCollection
   # * update form and indexer to process the attributes
   #
   if Hyrax.config.collection_include_metadata
-    include Hyrax::Schema(:basic_metadata)
+    #include Hyrax::Schema(:basic_metadata)
     include Hyrax::Schema(:collection_resource)
   end
 end
