@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import CollapsibleSection from './CollapsibleSection';
+import facetUrl from './facetUrl';
 import * as styles from './WorkShowMetadata.module.css';
 
 const FACET_FIELDS = {
@@ -20,9 +21,7 @@ const FACET_FIELDS = {
   format_tesim: 'file_format_sim',
 };
 
-const facetUrl = (facet, value) => `/catalog?f%5B${encodeURIComponent(facet)}%5D%5B%5D=${encodeURIComponent(value)}`;
-
-const MetadataValue = ({ fieldName, value }) => {
+const MetadataValue = ({ fieldName, value, catalogPath }) => {
   const facet = FACET_FIELDS[fieldName];
 
   if (!facet) {
@@ -31,7 +30,7 @@ const MetadataValue = ({ fieldName, value }) => {
   }
 
   return (
-    <a href={facetUrl(facet, value)}>
+    <a href={facetUrl(catalogPath, facet, value)}>
       {/* eslint-disable-next-line react/no-danger */}
       <span dangerouslySetInnerHTML={{ __html: value }} />
     </a>
@@ -41,9 +40,10 @@ const MetadataValue = ({ fieldName, value }) => {
 MetadataValue.propTypes = {
   fieldName: PropTypes.string.isRequired,
   value: PropTypes.string.isRequired,
+  catalogPath: PropTypes.string.isRequired,
 };
 
-const WorkShowMetadata = ({ metadata = [] }) => {
+const WorkShowMetadata = ({ metadata = [], catalogPath }) => {
   if (!metadata.length) return null;
 
   return (
@@ -56,7 +56,7 @@ const WorkShowMetadata = ({ metadata = [] }) => {
               <dd>
                 {field.values.map((value, index) => (
                   <div key={`${field.name}-${index}`}>
-                    <MetadataValue fieldName={field.name} value={value} />
+                    <MetadataValue fieldName={field.name} value={value} catalogPath={catalogPath} />
                   </div>
                 ))}
               </dd>
@@ -69,6 +69,7 @@ const WorkShowMetadata = ({ metadata = [] }) => {
 };
 
 WorkShowMetadata.propTypes = {
+  catalogPath: PropTypes.string.isRequired,
   metadata: PropTypes.arrayOf(PropTypes.shape({
     name: PropTypes.string.isRequired,
     label: PropTypes.string.isRequired,
