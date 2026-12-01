@@ -1,10 +1,9 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import facetUrl from './facetUrl';
 import * as styles from './WorkShowHeader.module.css';
 
-const creatorFacetUrl = (creator) => `/catalog?f%5Bcreator_sim%5D%5B%5D=${encodeURIComponent(creator)}`;
-
-const WorkShowHeader = ({ title, creators = [], affiliation, descriptions = [], abstracts = [] }) => (
+const WorkShowHeader = ({ title, creators = [], catalogPath, affiliation, descriptions = [], abstracts = [] }) => (
   <header className={styles.header}>
     {affiliation && <div className={styles.affiliation}>{affiliation}</div>}
     <h1 className={styles.title}>{title}</h1>
@@ -14,7 +13,7 @@ const WorkShowHeader = ({ title, creators = [], affiliation, descriptions = [], 
         {creators.map((creator, index) => (
           <React.Fragment key={creator}>
             {index > 0 && ', '}
-            <a href={creatorFacetUrl(creator)}>{creator}</a>
+            <a href={facetUrl(catalogPath, 'creator_sim', creator)}>{creator}</a>
           </React.Fragment>
         ))}
       </p>
@@ -39,6 +38,7 @@ const WorkShowHeader = ({ title, creators = [], affiliation, descriptions = [], 
 WorkShowHeader.propTypes = {
   title: PropTypes.string.isRequired,
   creators: PropTypes.arrayOf(PropTypes.string),
+  catalogPath: PropTypes.string.isRequired,
   affiliation: PropTypes.string,
   descriptions: PropTypes.arrayOf(PropTypes.string),
   abstracts: PropTypes.arrayOf(PropTypes.string),
