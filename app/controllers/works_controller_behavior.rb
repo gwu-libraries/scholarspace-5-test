@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Shared behavior for all Scholarspace work controllers.
+# Shared behavior for all repository work controllers.
 # Provides common setup: Hyrax integration, custom IIIF manifest builder, and work show presenter.
 module WorksControllerBehavior
   extend ActiveSupport::Concern
@@ -24,6 +24,16 @@ module WorksControllerBehavior
       respond_to do |wants|
         wants.any { render json: json }
       end
+    end
+
+    private
+
+    def build_breadcrumbs
+      return super unless action_name == 'show' && repository_site
+
+      add_breadcrumb helpers.repository_site_name, helpers.repository_home_path
+      add_breadcrumb 'Catalog', helpers.repository_catalog_path
+      add_breadcrumb_for_action
     end
   end
 end
