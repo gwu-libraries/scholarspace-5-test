@@ -159,6 +159,7 @@ ViewerSection.propTypes = {
 const WorkShow = ({
   id,
   title,
+  catalogPath,
   metadata = [],
   viewer,
   originalMembers,
@@ -331,6 +332,7 @@ const WorkShow = ({
       <WorkShowHeader
         title={title}
         creators={creators}
+        catalogPath={catalogPath}
         affiliation={affiliation}
         descriptions={descriptions}
         abstracts={abstracts}
@@ -374,7 +376,7 @@ const WorkShow = ({
         <aside id="work-show-tools" className={styles.sidebar} aria-label="Work tools" hidden={!sidebarOpen}>
           <DeepSearch {...deepSearch} currentFileId={currentFileId} onViewResult={onViewSearchResult} />
 
-          <WorkShowMetadata metadata={panelMetadata} />
+          <WorkShowMetadata metadata={panelMetadata} catalogPath={catalogPath} />
 
           <section className={`${styles.sidebarSection} ${styles.filePanel}`}>
             <Suspense fallback={<p>Loading files...</p>}>
@@ -402,6 +404,7 @@ const WorkShow = ({
 WorkShow.propTypes = {
   id:           PropTypes.string.isRequired,
   title:        PropTypes.string.isRequired,
+  catalogPath:  PropTypes.string.isRequired,
   metadata: PropTypes.arrayOf(PropTypes.shape({
     name: PropTypes.string.isRequired,
     label: PropTypes.string.isRequired,
