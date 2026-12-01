@@ -1,0 +1,9 @@
+<div id="search-results">
+  <ul class="list-unstyled catalog mt-4" start="<%= document_counter_with_offset(0) %>">
+    <% if controller.is_a?(Digitalstacks::CatalogController) || controller.is_a?(Scholarspace::CatalogController) %>
+      <%= render partial: 'catalog/document', collection: documents, as: :document %>
+    <% else %>
+      <%= render documents, as: :document %>
+    <% end %>
+  </ul>
+</div>
