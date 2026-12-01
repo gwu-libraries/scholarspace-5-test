@@ -31,23 +31,22 @@ if [[ -z "${AWS_REGION:-}" ]]; then
   exit 1
 fi
 
-CLUSTER="$(terraform -chdir="$TERRAFORM_DIR" output -raw sidekiq_ecs_cluster_name)"
+CLUSTER="$(terraform -chdir="$TERRAFORM_DIR" output -raw ecs_cluster_name)"
 SITE_PREFIX="$(get_tfvars_value site_prefix "$TFVARS_FILE")"
 SERVICES=(
   "${SITE_PREFIX}-web"
   "${SITE_PREFIX}-fits"
-  "${SITE_PREFIX}-fedora"
   "${SITE_PREFIX}-solr"
-  "${SITE_PREFIX}-memcached"
   "${SITE_PREFIX}-sidekiq-default"
   "${SITE_PREFIX}-sidekiq-whisper"
   "${SITE_PREFIX}-sidekiq-ocr_text"
-  "${SITE_PREFIX}-sidekiq-derivatives"
+  "${SITE_PREFIX}-sidekiq-images"
+  "${SITE_PREFIX}-sidekiq-ingest"
   "${SITE_PREFIX}-sidekiq-thumbnail"
   "${SITE_PREFIX}-sidekiq-persist"
 )
 
-QUERY='services[].{Service:serviceName,Running:runningCount,Desired:desiredCount,Status:status,PrimaryRolloutState:deployments[?status==`PRIMARY`]|[0].rolloutState,PrimaryRolloutReason:deployments[?status==`PRIMARY`]|[0].rolloutStateReason,PrimaryTaskDef:deployments[?status==`PRIMARY`]|[0].taskDefinition}'
+QUERY='{Services:services[].{Service:serviceName,Running:runningCount,Desired:desiredCount,Status:status,PrimaryRolloutState:deployments[?status==`PRIMARY`]|[0].rolloutState,PrimaryRolloutReason:deployments[?status==`PRIMARY`]|[0].rolloutStateReason,PrimaryTaskDef:deployments[?status==`PRIMARY`]|[0].taskDefinition},Failures:failures[].{Service:arn,Reason:reason,Detail:detail}}'
 
 
 # AWS accepts at most ten service names per DescribeServices request.

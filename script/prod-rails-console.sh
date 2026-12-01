@@ -35,7 +35,7 @@ if [[ -z "${AWS_REGION:-}" ]]; then
   exit 1
 fi
 
-CLUSTER="${CLUSTER:-$(terraform -chdir="${TERRAFORM_DIR}" output -raw sidekiq_ecs_cluster_name)}"
+CLUSTER="${CLUSTER:-$(terraform -chdir="${TERRAFORM_DIR}" output -raw ecs_cluster_name)}"
 WEB_SERVICE="${WEB_SERVICE:-$(terraform -chdir="${TERRAFORM_DIR}" output -raw web_ecs_service_name)}"
 CONTAINER="${CONTAINER:-web}"
 RAILS_ROOT="${RAILS_ROOT:-/app/scholarspace}"
