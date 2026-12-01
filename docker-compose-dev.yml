@@ -48,7 +48,7 @@ services:
     image: scholarspace-worker:${RAILS_TAG:-latest}
     command: sh -lc 'bundle install && yarn install --force --frozen-lockfile && yarn build:dev && bundle exec rails db:create && bundle exec rails db:migrate && bundle exec rails db:seed && rm -f tmp/pids/server.pid && exec ./bin/rails server -p 3000 -b 0.0.0.0'
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000/up"]
+      test: ['CMD', 'curl', '-f', 'http://localhost:3000/up']
       interval: 15s
       timeout: 10s
       retries: 10
@@ -72,7 +72,7 @@ services:
       - DB_USERNAME=${POSTGRES_USER:-hyrax_user}
       - DB_PASSWORD=${POSTGRES_PASSWORD:-hyrax_password}
     ports:
-      - "3000:3000"
+      - '3000:3000'
     volumes:
       - .:/app/scholarspace
       - node_modules:/app/scholarspace/node_modules
@@ -88,8 +88,6 @@ services:
         condition: service_healthy
       solr:
         condition: service_healthy
-      fedora:
-        condition: service_healthy
       fits:
         condition: service_started
       memcached:
@@ -102,7 +100,7 @@ services:
     environment:
       <<: *scholarspace-dev-worker-environment
       SIDEKIQ_WORKER_POOL: default
-      SIDEKIQ_CONCURRENCY: "${SIDEKIQ_DEFAULT_WORKERS:-}"
+      SIDEKIQ_CONCURRENCY: '${SIDEKIQ_DEFAULT_WORKERS:-}'
 
   worker_ingest:
     <<: *scholarspace-dev-worker
@@ -110,7 +108,7 @@ services:
     environment:
       <<: *scholarspace-dev-worker-environment
       SIDEKIQ_WORKER_POOL: ingest
-      SIDEKIQ_CONCURRENCY: "${SIDEKIQ_INGEST_WORKERS:-}"
+      SIDEKIQ_CONCURRENCY: '${SIDEKIQ_INGEST_WORKERS:-}'
 
   worker_whisper:
     <<: *scholarspace-dev-worker
@@ -118,7 +116,7 @@ services:
     environment:
       <<: *scholarspace-dev-worker-environment
       SIDEKIQ_WORKER_POOL: whisper
-      SIDEKIQ_CONCURRENCY: "${SIDEKIQ_TRANSCRIPT_WORKERS:-}"
+      SIDEKIQ_CONCURRENCY: '${SIDEKIQ_TRANSCRIPT_WORKERS:-}'
 
   worker_ocr_text:
     <<: *scholarspace-dev-worker
@@ -126,7 +124,7 @@ services:
     environment:
       <<: *scholarspace-dev-worker-environment
       SIDEKIQ_WORKER_POOL: ocr_text
-      SIDEKIQ_CONCURRENCY: "${SIDEKIQ_OCR_TEXT_WORKERS:-}"
+      SIDEKIQ_CONCURRENCY: '${SIDEKIQ_OCR_TEXT_WORKERS:-}'
 
   worker_images:
     <<: *scholarspace-dev-worker
@@ -134,7 +132,7 @@ services:
     environment:
       <<: *scholarspace-dev-worker-environment
       SIDEKIQ_WORKER_POOL: images
-      SIDEKIQ_CONCURRENCY: "${SIDEKIQ_DERIVATIVES_WORKERS:-}"
+      SIDEKIQ_CONCURRENCY: '${SIDEKIQ_DERIVATIVES_WORKERS:-}'
 
   worker_thumbnail:
     <<: *scholarspace-dev-worker
@@ -142,7 +140,7 @@ services:
     environment:
       <<: *scholarspace-dev-worker-environment
       SIDEKIQ_WORKER_POOL: thumbnail
-      SIDEKIQ_CONCURRENCY: "${SIDEKIQ_THUMBNAIL_WORKERS:-}"
+      SIDEKIQ_CONCURRENCY: '${SIDEKIQ_THUMBNAIL_WORKERS:-}'
 
   worker_persist:
     <<: *scholarspace-dev-worker
@@ -150,35 +148,31 @@ services:
     environment:
       <<: *scholarspace-dev-worker-environment
       SIDEKIQ_WORKER_POOL: persist
-      SIDEKIQ_CONCURRENCY: "${SIDEKIQ_PERSIST_WORKERS:-}"
+      SIDEKIQ_CONCURRENCY: '${SIDEKIQ_PERSIST_WORKERS:-}'
 
   solr:
     ports:
-      - "62821:8983"
+      - '62821:8983'
     command:
       - sh
-      - "-c"
-      - "precreate-core scholarspace_test /opt/solr/server/configsets/hyraxconf; solr-precreate scholarspace_dev /opt/solr/server/configsets/hyraxconf"
+      - '-c'
+      - 'precreate-core scholarspace_test /opt/solr/server/configsets/hyraxconf; solr-precreate scholarspace_dev /opt/solr/server/configsets/hyraxconf'
 
   postgres:
     ports:
-      - "5432:5432"
+      - '5432:5432'
 
   redis:
     ports:
-      - "6379:6379"
+      - '6379:6379'
 
   memcached:
     ports:
-      - "11211:11211"
-
-  fedora:
-    ports:
-      - "8080:8080"
+      - '11211:11211'
 
   fits:
     ports:
-      - "8081:8081"
+      - '8081:8081'
 
 volumes:
   node_modules:

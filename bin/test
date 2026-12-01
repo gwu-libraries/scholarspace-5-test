@@ -38,7 +38,7 @@ docker compose \
   --env-file "$COMPOSE_ENV_FILE" \
   -f "$RAILS_ROOT/docker-compose.yml" \
   -f "$RAILS_ROOT/docker-compose-test.yml" \
-  up -d postgres redis solr fedora fits memcached "${SIDEKIQ_SERVICES[@]}"
+  up -d postgres redis solr fits memcached "${SIDEKIQ_SERVICES[@]}"
 
 # run tests in rails test container
 set +e

@@ -13,8 +13,8 @@ x-scholarspace-test-worker-environment: &scholarspace-test-worker-environment
   RAILS_ENV: test
   RAILS_ROOT: /app/scholarspace
   HOME: /app/scholarspace
-  VALKYRIE_METADATA_ADAPTER: fedora_metadata
-  VALKYRIE_STORAGE_ADAPTER: fedora_storage
+  VALKYRIE_METADATA_ADAPTER: pg_metadata
+  VALKYRIE_STORAGE_ADAPTER: versioned_disk_storage
 
 x-scholarspace-test-worker: &scholarspace-test-worker
   image: scholarspace-worker-test:${RAILS_TAG:-latest}
@@ -32,8 +32,6 @@ x-scholarspace-test-worker: &scholarspace-test-worker
       condition: service_healthy
     solr:
       condition: service_healthy
-    fedora:
-      condition: service_healthy
     fits:
       condition: service_started
     memcached:
@@ -46,7 +44,6 @@ x-scholarspace-test-worker: &scholarspace-test-worker
     - bundle-cache:/app/scholarspace/vendor/bundle:ro
 
 services:
-
   # creates container with dev/test requirements, runs rspec tests, shuts down
   # run via bin/test
 
@@ -61,8 +58,8 @@ services:
       - RAILS_ENV=test
       - RAILS_ROOT=/app/scholarspace
       - HOME=/app/scholarspace # this is needed because alpine (the image we're using), uses HOME
-      - VALKYRIE_METADATA_ADAPTER=fedora_metadata
-      - VALKYRIE_STORAGE_ADAPTER=fedora_storage
+      - VALKYRIE_METADATA_ADAPTER=pg_metadata
+      - VALKYRIE_STORAGE_ADAPTER=versioned_disk_storage
       - HYRAX_DERIVATIVES_PATH=/app/scholarspace/tmp/derivatives
     depends_on:
       app-volumes-init:
@@ -72,8 +69,6 @@ services:
       redis:
         condition: service_healthy
       solr:
-        condition: service_healthy
-      fedora:
         condition: service_healthy
       fits:
         condition: service_started
@@ -92,7 +87,7 @@ services:
     environment:
       <<: *scholarspace-test-worker-environment
       SIDEKIQ_WORKER_POOL: default
-      SIDEKIQ_CONCURRENCY: "${SIDEKIQ_DEFAULT_WORKERS:-1}"
+      SIDEKIQ_CONCURRENCY: '${SIDEKIQ_DEFAULT_WORKERS:-1}'
 
   worker_ingest:
     <<: *scholarspace-test-worker
@@ -100,7 +95,7 @@ services:
     environment:
       <<: *scholarspace-test-worker-environment
       SIDEKIQ_WORKER_POOL: ingest
-      SIDEKIQ_CONCURRENCY: "${SIDEKIQ_INGEST_WORKERS:-1}"
+      SIDEKIQ_CONCURRENCY: '${SIDEKIQ_INGEST_WORKERS:-1}'
 
   worker_whisper:
     <<: *scholarspace-test-worker
@@ -108,7 +103,7 @@ services:
     environment:
       <<: *scholarspace-test-worker-environment
       SIDEKIQ_WORKER_POOL: whisper
-      SIDEKIQ_CONCURRENCY: "${SIDEKIQ_TRANSCRIPT_WORKERS:-1}"
+      SIDEKIQ_CONCURRENCY: '${SIDEKIQ_TRANSCRIPT_WORKERS:-1}'
 
   worker_ocr_text:
     <<: *scholarspace-test-worker
@@ -116,7 +111,7 @@ services:
     environment:
       <<: *scholarspace-test-worker-environment
       SIDEKIQ_WORKER_POOL: ocr_text
-      SIDEKIQ_CONCURRENCY: "${SIDEKIQ_OCR_TEXT_WORKERS:-1}"
+      SIDEKIQ_CONCURRENCY: '${SIDEKIQ_OCR_TEXT_WORKERS:-1}'
 
   worker_images:
     <<: *scholarspace-test-worker
@@ -124,7 +119,7 @@ services:
     environment:
       <<: *scholarspace-test-worker-environment
       SIDEKIQ_WORKER_POOL: images
-      SIDEKIQ_CONCURRENCY: "${SIDEKIQ_DERIVATIVES_WORKERS:-1}"
+      SIDEKIQ_CONCURRENCY: '${SIDEKIQ_DERIVATIVES_WORKERS:-1}'
 
   worker_thumbnail:
     <<: *scholarspace-test-worker
@@ -132,7 +127,7 @@ services:
     environment:
       <<: *scholarspace-test-worker-environment
       SIDEKIQ_WORKER_POOL: thumbnail
-      SIDEKIQ_CONCURRENCY: "${SIDEKIQ_THUMBNAIL_WORKERS:-1}"
+      SIDEKIQ_CONCURRENCY: '${SIDEKIQ_THUMBNAIL_WORKERS:-1}'
 
   worker_persist:
     <<: *scholarspace-test-worker
@@ -140,35 +135,31 @@ services:
     environment:
       <<: *scholarspace-test-worker-environment
       SIDEKIQ_WORKER_POOL: persist
-      SIDEKIQ_CONCURRENCY: "${SIDEKIQ_PERSIST_WORKERS:-1}"
+      SIDEKIQ_CONCURRENCY: '${SIDEKIQ_PERSIST_WORKERS:-1}'
 
   solr:
     ports:
-      - "18983:8983"
+      - '18983:8983'
     command:
       - sh
-      - "-c"
-      - "precreate-core scholarspace_test /opt/solr/server/configsets/hyraxconf; solr-precreate scholarspace_test /opt/solr/server/configsets/hyraxconf"
+      - '-c'
+      - 'precreate-core scholarspace_test /opt/solr/server/configsets/hyraxconf; solr-precreate scholarspace_test /opt/solr/server/configsets/hyraxconf'
 
   postgres:
     ports:
-      - "15432:5432"
+      - '15432:5432'
 
   redis:
     ports:
-      - "16379:6379"
+      - '16379:6379'
 
   memcached:
     ports:
-      - "11212:11211"
-
-  fedora:
-    ports:
-      - "18080:8080"
+      - '11212:11211'
 
   fits:
     ports:
-      - "18081:8081"
+      - '18081:8081'
 
 networks:
   default:
