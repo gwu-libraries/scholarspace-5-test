@@ -64,7 +64,7 @@ class WorkShowPresenter < Hyrax::WorkShowPresenter
     can_edit = safe_can_edit_for_cache_key(view_context)
     can_view_service_files = safe_can_view_service_files_for_cache_key(view_context)
 
-    [id, modified_date_value, can_edit, can_view_service_files].join(':')
+    ['work-show', id, modified_date_value, can_edit, can_view_service_files, I18n.locale, view_context.repository_site].join(':')
   end
 
   private
