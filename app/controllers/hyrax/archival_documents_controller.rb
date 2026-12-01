@@ -8,6 +8,11 @@ module Hyrax
     # Adds Hyrax behaviors to the controller.
     include ::WorksControllerBehavior
     self.curation_concern_type = ::ArchivalDocument
+    self.repository_site = :digitalstacks
+    copy_blacklight_config_from(::Digitalstacks::CatalogController)
 
+    def decide_layout
+      action_name == 'show' ? 'digitalstacks' : super
+    end
   end
 end
