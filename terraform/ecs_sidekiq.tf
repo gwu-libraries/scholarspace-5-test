@@ -1,68 +1,117 @@
 locals {
-  sidekiq_service_configs = {
-    ingest = {
-      desired_count         = var.sidekiq_ingest_desired_count
-      min_capacity          = var.sidekiq_ingest_min_capacity
-      max_capacity          = var.sidekiq_ingest_max_capacity
-      cpu                   = var.sidekiq_ingest_task_cpu
-      memory                = var.sidekiq_ingest_task_memory
-      ephemeral_storage_gib = var.sidekiq_ingest_ephemeral_storage_gib
-    }
-    default = {
-      desired_count         = var.sidekiq_default_desired_count
-      min_capacity          = var.sidekiq_default_min_capacity
-      max_capacity          = var.sidekiq_default_max_capacity
-      cpu                   = var.sidekiq_task_cpu
-      memory                = var.sidekiq_task_memory
-      ephemeral_storage_gib = var.sidekiq_ephemeral_storage_gib
-    }
-    whisper = {
-      desired_count         = var.sidekiq_whisper_desired_count
-      min_capacity          = var.sidekiq_whisper_min_capacity
-      max_capacity          = var.sidekiq_whisper_max_capacity
-      cpu                   = var.sidekiq_whisper_task_cpu
-      memory                = var.sidekiq_whisper_task_memory
-      ephemeral_storage_gib = var.sidekiq_whisper_ephemeral_storage_gib
-    }
-    ocr_text = {
-      desired_count         = var.sidekiq_ocr_text_desired_count
-      min_capacity          = var.sidekiq_ocr_text_min_capacity
-      max_capacity          = var.sidekiq_ocr_text_max_capacity
-      cpu                   = var.sidekiq_ocr_text_task_cpu
-      memory                = var.sidekiq_ocr_text_task_memory
-      ephemeral_storage_gib = var.sidekiq_ocr_text_ephemeral_storage_gib
-    }
-    images = {
-      desired_count         = var.sidekiq_images_desired_count
-      min_capacity          = var.sidekiq_images_min_capacity
-      max_capacity          = var.sidekiq_images_max_capacity
-      cpu                   = var.sidekiq_images_task_cpu
-      memory                = var.sidekiq_images_task_memory
-      ephemeral_storage_gib = var.sidekiq_images_ephemeral_storage_gib
-    }
-    thumbnail = {
-      desired_count         = var.sidekiq_thumbnail_desired_count
-      min_capacity          = var.sidekiq_thumbnail_min_capacity
-      max_capacity          = var.sidekiq_thumbnail_max_capacity
-      cpu                   = var.sidekiq_thumbnail_task_cpu
-      memory                = var.sidekiq_thumbnail_task_memory
-      ephemeral_storage_gib = var.sidekiq_thumbnail_ephemeral_storage_gib
-    }
-    persist = {
-      desired_count         = var.sidekiq_persist_desired_count
-      min_capacity          = var.sidekiq_persist_min_capacity
-      max_capacity          = var.sidekiq_persist_max_capacity
-      cpu                   = var.sidekiq_persist_task_cpu
-      memory                = var.sidekiq_persist_task_memory
-      ephemeral_storage_gib = var.sidekiq_persist_ephemeral_storage_gib
+  sidekiq_on_demand_pools = {
+    for pool, resources in var.sidekiq_pools : pool => resources if pool != "default"
+  }
+}
+
+# Always running: processes default/batch jobs and runs the pool controller.
+# Terraform owns this service's desired count.
+resource "aws_ecs_service" "sidekiq_default" {
+  name                   = "${var.site_prefix}-sidekiq-default"
+  cluster                = aws_ecs_cluster.app.id
+  task_definition        = aws_ecs_task_definition.sidekiq["default"].arn
+  desired_count          = 1
+  launch_type            = "FARGATE"
+  enable_execute_command = true
+
+  deployment_minimum_healthy_percent = 50
+  deployment_maximum_percent         = 200
+
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
+
+  network_configuration {
+    subnets          = local.private_subnet_ids
+    security_groups  = [aws_security_group.sidekiq_tasks.id]
+    assign_public_ip = var.sidekiq_assign_public_ip
+  }
+
+  depends_on = [
+    aws_iam_role_policy.sidekiq_scaler,
+    aws_iam_role_policy.sidekiq_scaler_app,
+    aws_security_group_rule.aurora_from_sidekiq_tasks,
+    aws_rds_cluster_instance.aurora,
+    aws_ecs_service.fits,
+    aws_efs_mount_target.uploads_primary,
+    aws_efs_mount_target.uploads_secondary,
+    aws_ecs_service.solr,
+  ]
+}
+
+moved {
+  from = aws_ecs_service.sidekiq["default"]
+  to   = aws_ecs_service.sidekiq_default
+}
+
+# On demand: start at zero; the controller owns their live counts (0 or 1).
+# These services stay separate because only they ignore desired-count changes.
+resource "aws_ecs_service" "sidekiq" {
+  for_each = local.sidekiq_on_demand_pools
+
+  name                   = "${var.site_prefix}-sidekiq-${each.key}"
+  cluster                = aws_ecs_cluster.app.id
+  task_definition        = aws_ecs_task_definition.sidekiq[each.key].arn
+  desired_count          = 0
+  launch_type            = "FARGATE"
+  enable_execute_command = true
+
+  deployment_minimum_healthy_percent = 50
+  deployment_maximum_percent         = 200
+
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
+
+  lifecycle {
+    ignore_changes = [desired_count]
+  }
+
+  network_configuration {
+    subnets          = local.private_subnet_ids
+    security_groups  = [aws_security_group.sidekiq_tasks.id]
+    assign_public_ip = var.sidekiq_assign_public_ip
+  }
+
+  depends_on = [
+    aws_iam_role_policy.sidekiq_scaler,
+    aws_iam_role_policy.sidekiq_scaler_app,
+    aws_security_group_rule.aurora_from_sidekiq_tasks,
+    aws_rds_cluster_instance.aurora,
+    aws_ecs_service.fits,
+    aws_efs_mount_target.uploads_primary,
+    aws_efs_mount_target.uploads_secondary,
+    aws_ecs_service.solr,
+  ]
+}
+
+# Worker subscriptions and controller queue checks use the same YAML files.
+locals {
+  sidekiq_queue_files = {
+    for pool in keys(var.sidekiq_pools) : pool => pool == "default" ? "config/sidekiq.yml" : "config/sidekiq/${pool}.yml"
+  }
+
+  sidekiq_scaler_pools = {
+    for pool in keys(local.sidekiq_on_demand_pools) : pool => {
+      # Construct the ARN to avoid a dependency cycle between services and task definitions.
+      service = "arn:${data.aws_partition.current.partition}:ecs:${var.aws_region}:${data.aws_caller_identity.current.account_id}:service/${aws_ecs_cluster.app.name}/${var.site_prefix}-sidekiq-${pool}"
+      tag     = "${var.site_prefix}-${pool}"
+      queues  = [for entry in yamldecode(file("${path.module}/../${local.sidekiq_queue_files[pool]}"))[":queues"] : entry[0]]
     }
   }
 
-  sidekiq_log_autoscaling_configs = var.sidekiq_enable_log_based_autoscaling ? local.sidekiq_service_configs : {}
+  sidekiq_scaler_container_environment = [
+    { name = "SIDEKIQ_SCALER_CLUSTER", value = aws_ecs_cluster.app.arn },
+    { name = "SIDEKIQ_SCALER_REGION", value = var.aws_region },
+    { name = "SIDEKIQ_SCALER_POOLS", value = jsonencode(local.sidekiq_scaler_pools) },
+    { name = "SIDEKIQ_SCALER_KEY", value = "${var.site_prefix}:sidekiq-scaler" },
+  ]
 }
 
 resource "aws_cloudwatch_log_group" "sidekiq" {
-  for_each = local.sidekiq_service_configs
+  for_each = var.sidekiq_pools
 
   name              = "/ecs/${var.site_prefix}/sidekiq/${each.key}"
   retention_in_days = var.sidekiq_log_retention_days
@@ -72,21 +121,9 @@ resource "aws_cloudwatch_log_group" "sidekiq" {
   }
 }
 
-resource "aws_ecs_cluster" "sidekiq" {
-  name = "${var.site_prefix}-sidekiq"
-
-  setting {
-    name  = "containerInsights"
-    value = "enabled"
-  }
-
-  tags = {
-    Name = "${var.site_prefix}-sidekiq"
-  }
-}
-
+# Shared task setup; only default gets the controller's IAM role and environment.
 resource "aws_ecs_task_definition" "sidekiq" {
-  for_each = local.sidekiq_service_configs
+  for_each = var.sidekiq_pools
 
   family                   = "${var.site_prefix}-sidekiq-${each.key}"
   requires_compatibilities = ["FARGATE"]
@@ -94,15 +131,7 @@ resource "aws_ecs_task_definition" "sidekiq" {
   memory                   = tostring(each.value.memory)
   network_mode             = "awsvpc"
   execution_role_arn       = aws_iam_role.ecs_task_execution_role.arn
-  task_role_arn            = aws_iam_role.ecs_task_role.arn
-
-  dynamic "ephemeral_storage" {
-    for_each = each.value.ephemeral_storage_gib == null ? [] : [each.value.ephemeral_storage_gib]
-
-    content {
-      size_in_gib = ephemeral_storage.value
-    }
-  }
+  task_role_arn            = each.key == "default" ? aws_iam_role.sidekiq_scaler.arn : aws_iam_role.ecs_task_role.arn
 
   container_definitions = jsonencode([
     {
@@ -110,17 +139,23 @@ resource "aws_ecs_task_definition" "sidekiq" {
       image       = trimspace(var.sidekiq_image)
       essential   = true
       stopTimeout = var.sidekiq_container_stop_timeout_seconds
-      command = [
-        "bundle", "exec", "sidekiq",
-        "-C", each.key == "default" ? "config/sidekiq.yml" : "config/sidekiq/${each.key}.yml",
-        "-t", tostring(var.sidekiq_shutdown_timeout_seconds)
-      ]
-      environment = concat(local.ecs_common_container_environment, [
-        { name = "SIDEKIQ_WORKER_POOL", value = each.key }
-      ])
+      command = concat(
+        [
+          "bundle", "exec", "sidekiq",
+          "-C", local.sidekiq_queue_files[each.key],
+          "-t", tostring(var.sidekiq_shutdown_timeout_seconds)
+        ],
+        each.key == "default" ? [] : ["--tag", local.sidekiq_scaler_pools[each.key].tag]
+      )
+      environment = concat(
+        local.ecs_common_container_environment,
+        [{ name = "SIDEKIQ_WORKER_POOL", value = each.key }],
+        each.key == "default" ? local.sidekiq_scaler_container_environment : []
+      )
       secrets = local.ecs_common_container_secrets
       mountPoints = [
-        local.ecs_uploads_mount_point
+        local.ecs_uploads_mount_point,
+        local.ecs_repository_files_mount_point
       ]
       logConfiguration = {
         logDriver = "awslogs"
@@ -148,171 +183,18 @@ resource "aws_ecs_task_definition" "sidekiq" {
     }
   }
 
-}
+  volume {
+    name = "repository-files"
 
-resource "aws_ecs_service" "sidekiq" {
-  for_each = local.sidekiq_service_configs
+    efs_volume_configuration {
+      file_system_id     = aws_efs_file_system.uploads.id
+      root_directory     = "/"
+      transit_encryption = "ENABLED"
 
-  name                   = "${var.site_prefix}-sidekiq-${each.key}"
-  cluster                = aws_ecs_cluster.sidekiq.id
-  task_definition        = aws_ecs_task_definition.sidekiq[each.key].arn
-  desired_count          = each.value.desired_count
-  launch_type            = "FARGATE"
-  enable_execute_command = true
-
-  deployment_minimum_healthy_percent = 50
-  deployment_maximum_percent         = 200
-
-  deployment_circuit_breaker {
-    enable   = true
-    rollback = true
-  }
-
-  network_configuration {
-    subnets          = [aws_subnet.app_private_subnet.id, aws_subnet.app_private_subnet_secondary.id]
-    security_groups  = [aws_security_group.sidekiq_tasks.id]
-    assign_public_ip = var.sidekiq_assign_public_ip
-  }
-
-  depends_on = [
-    aws_security_group_rule.aurora_from_sidekiq_tasks,
-    aws_rds_cluster_instance.aurora,
-    aws_ecs_service.memcached,
-    aws_ecs_service.fits,
-    aws_ecs_service.fedora,
-    aws_ecs_service.solr,
-  ]
-}
-
-resource "aws_appautoscaling_target" "sidekiq" {
-  for_each = local.sidekiq_service_configs
-
-  max_capacity       = each.value.max_capacity
-  min_capacity       = each.value.min_capacity
-  resource_id        = "service/${aws_ecs_cluster.sidekiq.name}/${aws_ecs_service.sidekiq[each.key].name}"
-  scalable_dimension = "ecs:service:DesiredCount"
-  service_namespace  = "ecs"
-}
-
-resource "aws_appautoscaling_policy" "sidekiq_cpu" {
-  for_each = local.sidekiq_service_configs
-
-  name               = "${var.site_prefix}-sidekiq-${each.key}-cpu"
-  policy_type        = "TargetTrackingScaling"
-  resource_id        = aws_appautoscaling_target.sidekiq[each.key].resource_id
-  scalable_dimension = aws_appautoscaling_target.sidekiq[each.key].scalable_dimension
-  service_namespace  = aws_appautoscaling_target.sidekiq[each.key].service_namespace
-
-  target_tracking_scaling_policy_configuration {
-    predefined_metric_specification {
-      predefined_metric_type = "ECSServiceAverageCPUUtilization"
-    }
-    target_value       = var.sidekiq_target_cpu_utilization
-    scale_in_cooldown  = var.sidekiq_scale_in_cooldown_seconds
-    scale_out_cooldown = 120
-  }
-}
-
-resource "aws_appautoscaling_policy" "sidekiq_memory" {
-  for_each = local.sidekiq_service_configs
-
-  name               = "${var.site_prefix}-sidekiq-${each.key}-memory"
-  policy_type        = "TargetTrackingScaling"
-  resource_id        = aws_appautoscaling_target.sidekiq[each.key].resource_id
-  scalable_dimension = aws_appautoscaling_target.sidekiq[each.key].scalable_dimension
-  service_namespace  = aws_appautoscaling_target.sidekiq[each.key].service_namespace
-
-  target_tracking_scaling_policy_configuration {
-    predefined_metric_specification {
-      predefined_metric_type = "ECSServiceAverageMemoryUtilization"
-    }
-    target_value       = var.sidekiq_target_memory_utilization
-    scale_in_cooldown  = var.sidekiq_scale_in_cooldown_seconds
-    scale_out_cooldown = 120
-  }
-}
-
-resource "aws_cloudwatch_log_metric_filter" "sidekiq_queue_pressure" {
-  for_each = local.sidekiq_log_autoscaling_configs
-
-  name           = "${var.site_prefix}-sidekiq-${each.key}-queue-pressure"
-  log_group_name = aws_cloudwatch_log_group.sidekiq[each.key].name
-  pattern        = var.sidekiq_log_autoscaling_pattern
-
-  metric_transformation {
-    name          = "${var.site_prefix}-sidekiq-${each.key}-queue-pressure"
-    namespace     = "${var.site_prefix}/Sidekiq"
-    value         = "1"
-    default_value = 0
-  }
-}
-
-resource "aws_cloudwatch_log_metric_filter" "sidekiq_queue_depth_pressure" {
-  for_each = local.sidekiq_log_autoscaling_configs
-
-  name           = "${var.site_prefix}-sidekiq-${each.key}-queue-depth-pressure"
-  log_group_name = aws_cloudwatch_log_group.sidekiq[each.key].name
-  pattern        = var.sidekiq_log_autoscaling_depth_pattern
-
-  metric_transformation {
-    name          = "${var.site_prefix}-sidekiq-${each.key}-queue-depth-pressure"
-    namespace     = "${var.site_prefix}/Sidekiq"
-    value         = "1"
-    default_value = 0
-  }
-}
-
-resource "aws_appautoscaling_policy" "sidekiq_log_scale_out" {
-  for_each = local.sidekiq_log_autoscaling_configs
-
-  name               = "${var.site_prefix}-sidekiq-${each.key}-log-scale-out"
-  policy_type        = "StepScaling"
-  resource_id        = aws_appautoscaling_target.sidekiq[each.key].resource_id
-  scalable_dimension = aws_appautoscaling_target.sidekiq[each.key].scalable_dimension
-  service_namespace  = aws_appautoscaling_target.sidekiq[each.key].service_namespace
-
-  step_scaling_policy_configuration {
-    adjustment_type         = "ChangeInCapacity"
-    cooldown                = var.sidekiq_log_scale_out_cooldown_seconds
-    metric_aggregation_type = "Maximum"
-
-    step_adjustment {
-      metric_interval_lower_bound = 0
-      scaling_adjustment          = var.sidekiq_log_scale_out_adjustment
+      authorization_config {
+        access_point_id = aws_efs_access_point.repository_files.id
+        iam             = "DISABLED"
+      }
     }
   }
-}
-
-resource "aws_cloudwatch_metric_alarm" "sidekiq_log_scale_out" {
-  for_each = local.sidekiq_log_autoscaling_configs
-
-  alarm_name          = "${var.site_prefix}-sidekiq-${each.key}-log-scale-out"
-  alarm_description   = "Scale out Sidekiq ${each.key} service when log queue pressure events increase"
-  comparison_operator = "GreaterThanOrEqualToThreshold"
-  evaluation_periods  = var.sidekiq_log_autoscaling_evaluation_periods
-  threshold           = var.sidekiq_log_autoscaling_threshold
-  metric_name         = aws_cloudwatch_log_metric_filter.sidekiq_queue_pressure[each.key].metric_transformation[0].name
-  namespace           = "${var.site_prefix}/Sidekiq"
-  period              = var.sidekiq_log_autoscaling_period_seconds
-  statistic           = "Sum"
-  treat_missing_data  = "notBreaching"
-  alarm_actions       = [aws_appautoscaling_policy.sidekiq_log_scale_out[each.key].arn]
-  ok_actions          = []
-}
-
-resource "aws_cloudwatch_metric_alarm" "sidekiq_log_depth_scale_out" {
-  for_each = local.sidekiq_log_autoscaling_configs
-
-  alarm_name          = "${var.site_prefix}-sidekiq-${each.key}-log-depth-scale-out"
-  alarm_description   = "Scale out Sidekiq ${each.key} service when log queue depth pressure events increase"
-  comparison_operator = "GreaterThanOrEqualToThreshold"
-  evaluation_periods  = var.sidekiq_log_autoscaling_evaluation_periods
-  threshold           = var.sidekiq_log_autoscaling_depth_threshold
-  metric_name         = aws_cloudwatch_log_metric_filter.sidekiq_queue_depth_pressure[each.key].metric_transformation[0].name
-  namespace           = "${var.site_prefix}/Sidekiq"
-  period              = var.sidekiq_log_autoscaling_period_seconds
-  statistic           = "Sum"
-  treat_missing_data  = "notBreaching"
-  alarm_actions       = [aws_appautoscaling_policy.sidekiq_log_scale_out[each.key].arn]
-  ok_actions          = []
 }

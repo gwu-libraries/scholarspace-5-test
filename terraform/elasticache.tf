@@ -1,29 +1,25 @@
+# Places Redis nodes in the application's existing private subnets.
 resource "aws_elasticache_subnet_group" "redis" {
   name       = "${var.site_prefix}-redis"
-  subnet_ids = [aws_subnet.app_private_subnet.id, aws_subnet.app_private_subnet_secondary.id]
+  subnet_ids = local.private_subnet_ids
 
   tags = {
     Name = "${var.site_prefix}-redis"
   }
 }
 
+# Groups Redis access rules so only authorized application tasks can connect.
 resource "aws_security_group" "elasticache_redis" {
   name        = "${var.site_prefix}-elasticache-redis"
   description = "Allow Redis access from ECS tasks"
-  vpc_id      = aws_vpc.app_vpc.id
-
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+  vpc_id      = local.vpc_id
 
   tags = {
     Name = "${var.site_prefix}-elasticache-redis"
   }
 }
 
+# Allows Rails web tasks to connect to Redis on port 6379.
 resource "aws_security_group_rule" "elasticache_from_web_tasks" {
   type                     = "ingress"
   from_port                = 6379
@@ -34,6 +30,7 @@ resource "aws_security_group_rule" "elasticache_from_web_tasks" {
   description              = "Redis from web ECS tasks"
 }
 
+# Allows Sidekiq workers to connect to their Redis job store on port 6379.
 resource "aws_security_group_rule" "elasticache_from_sidekiq_tasks" {
   type                     = "ingress"
   from_port                = 6379
@@ -44,6 +41,7 @@ resource "aws_security_group_rule" "elasticache_from_sidekiq_tasks" {
   description              = "Redis from Sidekiq ECS tasks"
 }
 
+# Configures Redis's memory eviction policy; noeviction protects queued jobs from eviction.
 resource "aws_elasticache_parameter_group" "redis" {
   name   = "${var.site_prefix}-redis7"
   family = var.elasticache_parameter_group_family
@@ -58,6 +56,8 @@ resource "aws_elasticache_parameter_group" "redis" {
   }
 }
 
+# Runs the authenticated Redis job store with TLS and at-rest encryption.
+# Additional configured nodes enable automatic failover across availability zones.
 resource "aws_elasticache_replication_group" "redis" {
   replication_group_id = "${var.site_prefix}-redis"
   description          = "Redis for ${var.site_prefix}"
@@ -72,8 +72,9 @@ resource "aws_elasticache_replication_group" "redis" {
 
   engine_version             = "7.1"
   parameter_group_name       = aws_elasticache_parameter_group.redis.name
-  at_rest_encryption_enabled = false
-  transit_encryption_enabled = false
+  at_rest_encryption_enabled = true
+  transit_encryption_enabled = true
+  auth_token                 = var.elasticache_auth_token
 
   tags = {
     Name = "${var.site_prefix}-redis"
@@ -84,6 +85,7 @@ resource "aws_elasticache_replication_group" "redis" {
   }
 }
 
+# Alerts when Redis evicts keys, which can threaten Sidekiq job reliability.
 resource "aws_cloudwatch_metric_alarm" "redis_evictions" {
   alarm_name          = "${var.site_prefix}-redis-evictions"
   alarm_description   = "Redis evictions detected for ${var.site_prefix}; Sidekiq reliability is at risk"
@@ -104,6 +106,7 @@ resource "aws_cloudwatch_metric_alarm" "redis_evictions" {
   ok_actions    = var.elasticache_alarm_actions
 }
 
+# Alerts on high Redis memory usage so capacity can be increased before exhaustion.
 resource "aws_cloudwatch_metric_alarm" "redis_memory_high" {
   alarm_name          = "${var.site_prefix}-redis-memory-high"
   alarm_description   = "Redis memory usage is high for ${var.site_prefix}; consider scaling before evictions"

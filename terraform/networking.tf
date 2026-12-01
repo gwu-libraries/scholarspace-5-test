@@ -1,137 +1,43 @@
-resource "aws_vpc" "app_vpc" {
-  cidr_block           = var.vpc_cidr
-  enable_dns_support   = true
-  enable_dns_hostnames = true
+# Reuse the ALB's VPC and supplied private subnets; routes/NAT/endpoints are managed outside this module.
+locals {
+  vpc_id             = data.aws_lb.existing.vpc_id
+  vpc_cidr           = data.aws_vpc.existing.cidr_block
+  private_subnet_ids = tolist(var.existing_alb.private_subnet_ids)
+  private_subnet_cidrs = [
+    for subnet in data.aws_subnet.existing_private : subnet.cidr_block
+  ]
+}
+
+data "aws_vpc" "existing" {
+  id = local.vpc_id
+}
+
+data "aws_subnet" "existing_private" {
+  count = 2
+  id    = var.existing_alb.private_subnet_ids[count.index]
+}
+
+# FITS and Solr share this namespace; their DNS records stay with their service definitions.
+resource "aws_service_discovery_private_dns_namespace" "internal" {
+  name = "${var.site_prefix}.${var.fits_service_discovery_namespace}"
+  vpc  = local.vpc_id
 
   tags = {
-    Name = "${var.site_prefix}_prod_vpc"
+    Name = "${var.site_prefix}-internal"
   }
 }
 
-resource "aws_subnet" "app_subnet" {
-  vpc_id                  = aws_vpc.app_vpc.id
-  cidr_block              = var.subnet_cidr
-  availability_zone       = var.aws_availability_zone
-  map_public_ip_on_launch = true
+# Fails the plan when the supplied subnets cannot host the multi-AZ data stores.
+resource "terraform_data" "validate_existing_network" {
+  lifecycle {
+    precondition {
+      condition     = alltrue([for subnet in data.aws_subnet.existing_private : subnet.vpc_id == local.vpc_id])
+      error_message = "existing_alb.private_subnet_ids must belong to the ALB's VPC."
+    }
 
-  tags = {
-    Name = "${var.site_prefix}_prod_subnet"
-  }
-}
-
-resource "aws_subnet" "app_subnet_secondary" {
-  vpc_id                  = aws_vpc.app_vpc.id
-  cidr_block              = var.subnet_cidr_secondary
-  availability_zone       = var.aws_availability_zone_secondary
-  map_public_ip_on_launch = true
-
-  tags = {
-    Name = "${var.site_prefix}_prod_subnet_secondary"
-  }
-}
-
-resource "aws_internet_gateway" "app_gateway" {
-  vpc_id = aws_vpc.app_vpc.id
-
-  tags = {
-    Name = "${var.site_prefix}_prod_gateway"
-  }
-}
-
-resource "aws_subnet" "app_private_subnet" {
-  vpc_id                  = aws_vpc.app_vpc.id
-  cidr_block              = var.subnet_private_cidr
-  availability_zone       = var.aws_availability_zone
-  map_public_ip_on_launch = false
-
-  tags = {
-    Name = "${var.site_prefix}_prod_private_subnet"
-  }
-}
-
-resource "aws_subnet" "app_private_subnet_secondary" {
-  vpc_id                  = aws_vpc.app_vpc.id
-  cidr_block              = var.subnet_private_cidr_secondary
-  availability_zone       = var.aws_availability_zone_secondary
-  map_public_ip_on_launch = false
-
-  tags = {
-    Name = "${var.site_prefix}_prod_private_subnet_secondary"
-  }
-}
-
-resource "aws_eip" "nat" {
-  vpc = true
-
-  tags = {
-    Name = "${var.site_prefix}_prod_nat_eip"
-  }
-}
-
-resource "aws_nat_gateway" "app_nat" {
-  allocation_id = aws_eip.nat.id
-  subnet_id     = aws_subnet.app_subnet.id
-
-  depends_on = [aws_internet_gateway.app_gateway]
-
-  tags = {
-    Name = "${var.site_prefix}_prod_nat"
-  }
-}
-
-resource "aws_route_table" "app_route_table" {
-  vpc_id = aws_vpc.app_vpc.id
-
-  route {
-    cidr_block = "0.0.0.0/0"
-    gateway_id = aws_internet_gateway.app_gateway.id
-  }
-
-  tags = {
-    Name = "${var.site_prefix}_prod_route_table"
-  }
-}
-
-resource "aws_route_table" "app_private_route_table" {
-  vpc_id = aws_vpc.app_vpc.id
-
-  route {
-    cidr_block     = "0.0.0.0/0"
-    nat_gateway_id = aws_nat_gateway.app_nat.id
-  }
-
-  tags = {
-    Name = "${var.site_prefix}_prod_private_route_table"
-  }
-}
-
-resource "aws_route_table_association" "app_rta" {
-  subnet_id      = aws_subnet.app_subnet.id
-  route_table_id = aws_route_table.app_route_table.id
-}
-
-resource "aws_route_table_association" "app_rta_secondary" {
-  subnet_id      = aws_subnet.app_subnet_secondary.id
-  route_table_id = aws_route_table.app_route_table.id
-}
-
-resource "aws_route_table_association" "app_private_rta" {
-  subnet_id      = aws_subnet.app_private_subnet.id
-  route_table_id = aws_route_table.app_private_route_table.id
-}
-
-resource "aws_route_table_association" "app_private_rta_secondary" {
-  subnet_id      = aws_subnet.app_private_subnet_secondary.id
-  route_table_id = aws_route_table.app_private_route_table.id
-}
-
-resource "aws_vpc_endpoint" "s3_gateway" {
-  vpc_id            = aws_vpc.app_vpc.id
-  service_name      = "com.amazonaws.${var.aws_region}.s3"
-  vpc_endpoint_type = "Gateway"
-  route_table_ids   = [aws_route_table.app_route_table.id, aws_route_table.app_private_route_table.id]
-
-  tags = {
-    Name = "${var.site_prefix}_prod_s3_gateway_endpoint"
+    precondition {
+      condition     = length(distinct([for subnet in data.aws_subnet.existing_private : subnet.availability_zone])) == 2
+      error_message = "existing_alb.private_subnet_ids must be in two distinct availability zones."
+    }
   }
 }
