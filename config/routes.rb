@@ -6,7 +6,6 @@ mount Bulkrax::Engine, at: '/'
   mount Riiif::Engine => 'images', :as => :riiif if Hyrax.config.iiif_image_server?
 
   mount Blacklight::Engine => '/'
-
   concern :searchable, Blacklight::Routes::Searchable.new
   concern :range_searchable, BlacklightRangeLimit::Routes::RangeSearchable.new
 
@@ -23,6 +22,7 @@ mount Bulkrax::Engine, at: '/'
   mount Hydra::RoleManagement::Engine => '/'
   mount Sidekiq::Web => '/sidekiq'
   mount Qa::Engine => '/authorities'
+  mount BlacklightDynamicSitemap::Engine => '/'
   resources :welcome, only: 'index'
   get '/concern/:work_type/:id/deep_search', to: 'deep_search#deep_search'
   get '/up', to: proc { [200, { 'Content-Type' => 'text/plain' }, ['ok']] }
@@ -30,6 +30,7 @@ mount Bulkrax::Engine, at: '/'
   root 'hyrax/homepage#index'
   curation_concerns_basic_routes
   concern :exportable, Blacklight::Routes::Exportable.new
+  get '/archival_document/:id', to: redirect('concern/archival_documents/%{id}')
 
   resources :solr_documents,
             only: [:show],
