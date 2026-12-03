@@ -55,7 +55,11 @@ services:
       interval: 15s
       timeout: 10s
       retries: 10
+<<<<<<< HEAD
       start_period: 5m
+=======
+      start_period: 180s
+>>>>>>> 64e3e66 (setup for homepages, styles, assets)
     restart: always
     stdin_open: true
     user: ${APP_UID:-1001}:${APP_GID:-101}

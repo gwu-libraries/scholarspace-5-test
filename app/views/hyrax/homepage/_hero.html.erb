@@ -1,0 +1,19 @@
+<section class="homepage-hero">
+  <div class="homepage-hero-content">
+    <div class="hero-branding">
+      <div class="hero-branding-img">
+        <%= image_tag 'gw_monogram_2c_rev.png', alt: application_name %>
+      </div>
+      <h1 class="homepage-hero-title"><%= application_name %></h1>
+      </div>
+      <div class="homepage-hero-description">
+        <p class="homepage-subtitle">
+          <%= t('hyrax.homepage.hero.subtitle') %>
+        </p>
+        <p class="homepage-intro-text">
+          <%= t('hyrax.homepage.hero.intro_text') %>
+        </p>
+      </div>
+    <%= render 'hyrax/homepage/hero_search_form' %>
+  </div>
+</section>

@@ -13,5 +13,6 @@
 %>
 <% if head_packs.any? %>
   <%= stylesheet_pack_tag 'work-thumbnail-bundler' if head_packs.include?('work-thumbnail-bundler') %>
-  <%= javascript_pack_tag(*head_packs, defer: true) %>
+  <%= javascript_pack_tag('sticky-header', *head_packs, defer: true) %>
 <% end %>
+<%= stylesheet_link_tag 'gwu' %>
