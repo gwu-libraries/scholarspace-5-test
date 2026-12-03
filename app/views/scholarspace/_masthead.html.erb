@@ -1,7 +1,14 @@
 <header class="top-header repository-header repository-header--scholarspace" aria-label="ScholarSpace">
-  <nav id="masthead" class="navbar navbar-expand-lg navbar-dark bg-dark justify-content-between" aria-label="ScholarSpace">
-    <%= link_to 'Library Repositories', main_app.root_path %>
-    <%= link_to 'ScholarSpace', main_app.scholarspace_path, id: 'logo', class: 'navbar-brand' %>
+  <nav id="masthead" class="navbar" aria-label="ScholarSpace">
+    <div id="logo-title">
+      <%= link_to main_app.scholarspace_path, id: 'logo', class: 'navbar-brand' do %>
+        <%= image_tag 'gw_monogram_2c.png', alt: 'ScholarSpace', class: 'logo-image' %>
+      <% end %>
+      <div id="app-name">
+        <span id="header-app-name"><%= application_name %></span>
+        <span id="header-subtitle"><%= t('hyrax.footer.service_html') %></span>
+      </div>
+    </div>
     <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#top-navbar-collapse" aria-expanded="false" aria-controls="top-navbar-collapse" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
