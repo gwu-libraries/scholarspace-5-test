@@ -1,21 +1,16 @@
 output "prod_s3_bucket_name" {
-  description = "S3 bucket used by prod"
+  description = "Application S3 bucket"
   value       = aws_s3_bucket.app_bucket.bucket
 }
 
 output "alb_dns_name" {
   description = "DNS name of the load balancer"
-  value       = aws_lb.scholarspace.dns_name
+  value       = data.aws_lb.existing.dns_name
 }
 
 output "alb_arn" {
   description = "ARN of the load balancer"
-  value       = aws_lb.scholarspace.arn
-}
-
-output "waf_web_acl_arn" {
-  description = "ARN of the WAF Web ACL"
-  value       = aws_wafv2_web_acl.scholarspace.arn
+  value       = data.aws_lb.existing.arn
 }
 
 output "ecr_repository_url" {
@@ -28,9 +23,9 @@ output "ecr_repository_name" {
   value       = aws_ecr_repository.app.name
 }
 
-output "sidekiq_ecs_cluster_name" {
-  description = "ECS cluster name for Sidekiq workers"
-  value       = aws_ecs_cluster.sidekiq.name
+output "ecs_cluster_name" {
+  description = "Shared ECS cluster name for web, Sidekiq, FITS, and Solr"
+  value       = aws_ecs_cluster.app.name
 }
 
 output "web_ecs_service_name" {
@@ -46,26 +41,6 @@ output "fits_ecs_service_name" {
 output "fits_internal_host" {
   description = "Private DNS host used by ECS services to reach FITS"
   value       = "${aws_service_discovery_service.fits.name}.${aws_service_discovery_private_dns_namespace.internal.name}"
-}
-
-output "memcached_ecs_service_name" {
-  description = "ECS service name for Memcached"
-  value       = aws_ecs_service.memcached.name
-}
-
-output "memcached_internal_host" {
-  description = "Private DNS host used by ECS services to reach Memcached"
-  value       = "${aws_service_discovery_service.memcached.name}.${aws_service_discovery_private_dns_namespace.internal.name}"
-}
-
-output "fedora_ecs_service_name" {
-  description = "ECS service name for Fedora"
-  value       = aws_ecs_service.fedora.name
-}
-
-output "fedora_internal_host" {
-  description = "Private DNS host used by ECS services to reach Fedora"
-  value       = "${aws_service_discovery_service.fedora.name}.${aws_service_discovery_private_dns_namespace.internal.name}"
 }
 
 output "solr_ecs_service_name" {

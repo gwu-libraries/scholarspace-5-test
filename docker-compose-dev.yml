@@ -18,6 +18,9 @@ x-scholarspace-dev-worker-environment: &scholarspace-dev-worker-environment
   DB_NAME: ${POSTGRES_DB:-scholarspace}
   DB_USERNAME: ${POSTGRES_USER:-hyrax_user}
   DB_PASSWORD: ${POSTGRES_PASSWORD:-hyrax_password}
+  VALKYRIE_METADATA_ADAPTER: pg_metadata
+  VALKYRIE_STORAGE_ADAPTER: versioned_disk_storage
+  HYRAX_STORAGE_PATH: /app/scholarspace/storage/files
 
 x-scholarspace-dev-worker: &scholarspace-dev-worker
   stdin_open: true
@@ -71,6 +74,11 @@ services:
       - DB_NAME=${POSTGRES_DB:-scholarspace}
       - DB_USERNAME=${POSTGRES_USER:-hyrax_user}
       - DB_PASSWORD=${POSTGRES_PASSWORD:-hyrax_password}
+      - VALKYRIE_METADATA_ADAPTER=pg_metadata
+      - VALKYRIE_STORAGE_ADAPTER=versioned_disk_storage
+      - HYRAX_STORAGE_PATH=/app/scholarspace/storage/files
+      - WEBPACKER_DEV_SERVER_HOST=0.0.0.0
+      - CHOKIDAR_USEPOLLING=true # webpacker autorefresh
     ports:
       - "3000:3000"
     volumes:
@@ -87,8 +95,6 @@ services:
       redis:
         condition: service_healthy
       solr:
-        condition: service_healthy
-      fedora:
         condition: service_healthy
       fits:
         condition: service_started
@@ -171,10 +177,6 @@ services:
   memcached:
     ports:
       - "11211:11211"
-
-  fedora:
-    ports:
-      - "8080:8080"
 
   fits:
     ports:

@@ -1,8 +1,18 @@
+# The ALB/listener are externally managed; this module owns only its target group and hostname rule.
+data "aws_lb" "existing" {
+  arn = var.existing_alb.arn
+}
+
+data "aws_lb_listener" "existing_https" {
+  arn = var.existing_alb.https_listener_arn
+}
+
+# Registers Rails web tasks as IP targets and checks their health for the shared ALB.
 resource "aws_lb_target_group" "scholarspace" {
   name        = "${var.site_prefix}-tg"
   port        = 3000
   protocol    = "HTTP"
-  vpc_id      = aws_vpc.app_vpc.id
+  vpc_id      = local.vpc_id
   target_type = "ip"
 
   health_check {
@@ -11,7 +21,7 @@ resource "aws_lb_target_group" "scholarspace" {
     timeout             = 3
     interval            = 30
     path                = "/up"
-    matcher             = "200,404"
+    matcher             = "200"
   }
 
   tags = {
@@ -19,60 +29,19 @@ resource "aws_lb_target_group" "scholarspace" {
   }
 }
 
-resource "aws_lb" "scholarspace" {
-  name               = "${var.site_prefix}-alb"
-  internal           = false
-  load_balancer_type = "application"
-  security_groups    = [aws_security_group.alb_sg.id]
-  subnets            = [aws_subnet.app_subnet.id, aws_subnet.app_subnet_secondary.id]
-  idle_timeout       = 900
+# Routes the application hostname to Rails without changing the shared listener's default action.
+resource "aws_lb_listener_rule" "scholarspace" {
+  listener_arn = data.aws_lb_listener.existing_https.arn
+  priority     = var.existing_alb.rule_priority
 
-  enable_deletion_protection = false
-
-  tags = {
-    Name = "${var.site_prefix}-alb"
-  }
-}
-
-resource "aws_lb_listener" "scholarspace_http" {
-  count             = length(trimspace(var.ssl_certificate_arn)) == 0 ? 1 : 0
-  load_balancer_arn = aws_lb.scholarspace.arn
-  port              = "80"
-  protocol          = "HTTP"
-
-  default_action {
+  action {
     type             = "forward"
     target_group_arn = aws_lb_target_group.scholarspace.arn
   }
-}
 
-resource "aws_lb_listener" "scholarspace_http_redirect" {
-  count             = length(trimspace(var.ssl_certificate_arn)) > 0 ? 1 : 0
-  load_balancer_arn = aws_lb.scholarspace.arn
-  port              = "80"
-  protocol          = "HTTP"
-
-  default_action {
-    type = "redirect"
-
-    redirect {
-      port        = "443"
-      protocol    = "HTTPS"
-      status_code = "HTTP_301"
+  condition {
+    host_header {
+      values = [var.existing_alb.hostname]
     }
-  }
-}
-
-resource "aws_lb_listener" "scholarspace_https" {
-  count             = length(trimspace(var.ssl_certificate_arn)) > 0 ? 1 : 0
-  load_balancer_arn = aws_lb.scholarspace.arn
-  port              = "443"
-  protocol          = "HTTPS"
-  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
-  certificate_arn   = var.ssl_certificate_arn
-
-  default_action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.scholarspace.arn
   }
 }

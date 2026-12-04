@@ -1,181 +1,127 @@
-# Infrastructure
-aws_region                      = "us-west-2"
-aws_availability_zone           = "us-west-2a"
-aws_availability_zone_secondary = "us-west-2b"
-site_prefix                     = ""
-ssl_certificate_arn             = ""
-ssm_env_parameter_name          = ""
-ssm_env_file_path               = "../prod.env"
+# These values override defaults in variables.tf.
+# For all ECS tasks, CPU uses ECS units (1024 = 1 vCPU) and memory uses MiB.
+
+# Deployment identity
+aws_region  = "us-west-2"
+site_prefix = ""
+
+# Existing network and ingress
+# The ALB, listener, certificates, and WAF are externally managed.
+existing_alb = {
+  arn                = "arn:aws:elasticloadbalancing:us-west-2:123456789012:loadbalancer/app/shared/0123456789abcdef"
+  https_listener_arn = "arn:aws:elasticloadbalancing:us-west-2:123456789012:listener/app/shared/0123456789abcdef/0123456789abcdef"
+  hostname           = "test.repository.library.gwu.edu"
+  rule_priority      = 100
+}
+
+# Replace these examples with approved, non-overlapping CIDRs in the ALB's VPC.
+application_subnets = [
+  { cidr_block = "10.0.1.0/24", availability_zone = "us-west-2b" },
+  { cidr_block = "10.0.2.0/24", availability_zone = "us-west-2c" },
+]
+
+# Shared private DNS for FITS and Solr.
+fits_service_discovery_namespace = "internal"
+
+# Runtime environment and secrets
+# Application env-file values and Terraform-managed credentials become individual SecureStrings.
+ssm_env_parameter_name = ""
+ssm_env_file_path      = "../prod.env"
+
+# S3 object storage; repository binaries are stored on EFS, not in these buckets.
 s3_bucket_name                  = ""
 s3_derivative_cache_bucket_name = ""
-ocfl_s3_prefix                  = ""
-vpc_cidr                        = "10.0.0.0/16"
-subnet_cidr                     = "10.0.1.0/24"
-subnet_cidr_secondary           = "10.0.2.0/24"
-subnet_private_cidr             = "10.0.11.0/24"
-subnet_private_cidr_secondary   = "10.0.12.0/24"
 
-# Sidekiq Shared Settings (apply to all pools: ingest/default/whisper/ocr_text/images/thumbnail/persist)
-# Sets common worker lifecycle, logging, networking, and queue-pressure autoscaling behavior.
-sidekiq_container_stop_timeout_seconds     = 120
-sidekiq_shutdown_timeout_seconds           = 90
-sidekiq_target_cpu_utilization             = 70
-sidekiq_target_memory_utilization          = 80
-sidekiq_scale_in_cooldown_seconds          = 900
-sidekiq_assign_public_ip                   = false
-sidekiq_log_retention_days                 = 30
-sidekiq_enable_log_based_autoscaling       = true
-sidekiq_log_autoscaling_pattern            = "\"queue_latency_high\""
-sidekiq_log_autoscaling_depth_pattern      = "\"queue_depth_high\""
-sidekiq_log_autoscaling_period_seconds     = 60
-sidekiq_log_autoscaling_evaluation_periods = 2
-sidekiq_log_autoscaling_threshold          = 5
-sidekiq_log_autoscaling_depth_threshold    = 5
-sidekiq_log_scale_out_adjustment           = 1
-sidekiq_log_scale_out_cooldown_seconds     = 120
-
-# Shared runtime image for all Sidekiq worker pools
-# Queue assignments and concurrency come from ../config/sidekiq.yml and ../config/sidekiq/*.yml.
+# Sidekiq pools
+# Terraform keeps default at 1 task. Its controller checks Redis about once a minute,
+# starts specialized pools (0 or 1 task), and drains them after 15 idle minutes.
+# Queue subscriptions/concurrency come from config/sidekiq.yml and config/sidekiq/*.yml.
 sidekiq_image = "<ecr_repository_url>:<TAG>-sidekiq"
 
-# Sidekiq Default Queue
-# Defines the scale range, compute resources, and temporary storage for general jobs.
-sidekiq_default_desired_count = 1
-sidekiq_default_min_capacity  = 1
-sidekiq_default_max_capacity  = 1
-sidekiq_task_cpu              = 1024
-sidekiq_task_memory           = 4096
-sidekiq_ephemeral_storage_gib = 64
+# Allow Sidekiq to finish shutdown before ECS's longer stop timeout expires.
+sidekiq_container_stop_timeout_seconds = 120
+sidekiq_shutdown_timeout_seconds       = 90
+sidekiq_assign_public_ip               = false
+sidekiq_log_retention_days             = 90
 
-# Dedicated Sidekiq Ingest Queue
-# Reserves fixed, high-memory workers for file ingest jobs that require isolated capacity.
-sidekiq_ingest_desired_count         = 1
-sidekiq_ingest_min_capacity          = 1
-sidekiq_ingest_max_capacity          = 1
-sidekiq_ingest_task_cpu              = 2048
-sidekiq_ingest_task_memory           = 16384
-sidekiq_ingest_ephemeral_storage_gib = 64
+# Fargate's default ephemeral storage (20 GiB) is used by every pool.
+sidekiq_pools = {
+  default = {
+    cpu    = 1024
+    memory = 4096
+  }
+  ingest = {
+    cpu    = 2048
+    memory = 16384
+  }
+  whisper = {
+    cpu    = 2048
+    memory = 16384
+  }
+  ocr_text = {
+    cpu    = 512
+    memory = 2048
+  }
+  images = {
+    cpu    = 1024
+    memory = 4096
+  }
+  thumbnail = {
+    cpu    = 1024
+    memory = 8192
+  }
+  persist = {
+    cpu    = 1024
+    memory = 8192
+  }
+}
 
-# Sidekiq Whisper
-# Configures workers that generate speech-to-text derivatives using Whisper.
-sidekiq_whisper_desired_count         = 1
-sidekiq_whisper_min_capacity          = 1
-sidekiq_whisper_max_capacity          = 1
-sidekiq_whisper_task_cpu              = 2048
-sidekiq_whisper_task_memory           = 16384
-sidekiq_whisper_ephemeral_storage_gib = 64
-
-# Sidekiq OCR Text
-# Configures workers that extract text from source files through OCR.
-sidekiq_ocr_text_desired_count         = 1
-sidekiq_ocr_text_min_capacity          = 1
-sidekiq_ocr_text_max_capacity          = 1
-sidekiq_ocr_text_task_cpu              = 512
-sidekiq_ocr_text_task_memory           = 2048
-sidekiq_ocr_text_ephemeral_storage_gib = 64
-
-# Images (Sidekiq)
-# Configures workers that create image-based derivatives from source files.
-sidekiq_images_desired_count         = 1
-sidekiq_images_min_capacity          = 1
-sidekiq_images_max_capacity          = 1
-sidekiq_images_task_cpu              = 1024
-sidekiq_images_task_memory           = 4096
-sidekiq_images_ephemeral_storage_gib = 64
-
-# Thumbnail (Sidekiq)
-# Configures workers that generate thumbnails and the capacity reserved for those jobs.
-sidekiq_thumbnail_desired_count         = 1
-sidekiq_thumbnail_min_capacity          = 1
-sidekiq_thumbnail_max_capacity          = 1
-sidekiq_thumbnail_task_cpu              = 1024
-sidekiq_thumbnail_task_memory           = 8192
-sidekiq_thumbnail_ephemeral_storage_gib = 64
-
-# Shared derivative persist queue
-# Configures workers that persist completed derivatives and their related metadata.
-sidekiq_persist_desired_count         = 1
-sidekiq_persist_min_capacity          = 1
-sidekiq_persist_max_capacity          = 1
-sidekiq_persist_task_cpu              = 1024
-sidekiq_persist_task_memory           = 8192
-sidekiq_persist_ephemeral_storage_gib = 64
-
-# Rails Web
-# Configures the Rails application service image, capacity, autoscaling targets, and logs.
+# Rails web
+# desired_count is initial only; AWS Application Auto Scaling manages the live count.
 web_image                     = "<ecr_repository_url>:<TAG>-web"
 web_desired_count             = 1
 web_min_capacity              = 1
 web_max_capacity              = 2
 web_task_cpu                  = 1024
 web_task_memory               = 6144
-web_ephemeral_storage_gib     = 64
 web_target_cpu_utilization    = 60
 web_target_memory_utilization = 75
 web_assign_public_ip          = false
-web_log_retention_days        = 30
+web_log_retention_days        = 90
 
-# FITS
-fits_image                       = "<ecr_repository_url>:<TAG>-fits"
-fits_desired_count               = 1
-fits_min_capacity                = 1
-fits_max_capacity                = 1
-fits_task_cpu                    = 1024
-fits_task_memory                 = 2048
-fits_target_cpu_utilization      = 70
-fits_target_memory_utilization   = 80
-fits_assign_public_ip            = false
-fits_log_retention_days          = 30
-fits_service_discovery_namespace = "internal"
+# FITS: fixed task count, managed by Terraform
+fits_image              = "<ecr_repository_url>:<TAG>-fits"
+fits_desired_count      = 1
+fits_task_cpu           = 1024
+fits_task_memory        = 2048
+fits_assign_public_ip   = false
+fits_log_retention_days = 90
 
-# Memcached
-memcached_image                     = "bitnami/memcached"
-memcached_desired_count             = 1
-memcached_min_capacity              = 1
-memcached_max_capacity              = 1
-memcached_task_cpu                  = 256
-memcached_task_memory               = 512
-memcached_target_cpu_utilization    = 70
-memcached_target_memory_utilization = 80
-memcached_assign_public_ip          = false
-memcached_log_retention_days        = 30
-
-# Fedora
-fedora_image                              = "fcrepo/fcrepo:6.5.2-tomcat9"
-fedora_database_name                      = "fcrepo"
-fedora_task_cpu                           = 2048
-fedora_task_memory                        = 8192
-fedora_ephemeral_storage_gib              = 100
-fedora_jvm_xms_mb                         = 1024
-fedora_jvm_xmx_mb                         = 6144
-fedora_db_connection_checkout_timeout_ms  = 120000
-fedora_session_timeout_ms                 = 1800000
-fedora_ocfl_s3_connection_timeout_seconds = 300
-fedora_ocfl_s3_read_timeout_seconds       = 300
-fedora_ocfl_s3_write_timeout_seconds      = 900
-fedora_assign_public_ip                   = false
-fedora_log_retention_days                 = 30
-
-# Solr
+# Solr: fixed at one task because its index is shared on EFS
 solr_image              = "<ecr_repository_url>:<TAG>-solr"
 solr_core_name          = "scholarspace_prod"
 solr_heap_mb            = 4096
 solr_task_cpu           = 1024
 solr_task_memory        = 8192
 solr_assign_public_ip   = false
-solr_log_retention_days = 30
+solr_log_retention_days = 90
 
-# Aurora PostgreSQL settings
+# Aurora PostgreSQL: application metadata, backups, and deletion protection
+# Required secret, 8-128 characters; set locally or export TF_VAR_aurora_master_password.
+# aurora_master_password = ""
 aurora_engine_version        = "16.9"
 aurora_database_name         = "scholarspacetftestab"
 aurora_master_username       = "scholarspace"
 aurora_instance_class        = "db.t4g.medium"
 aurora_instance_count        = 1
 aurora_backup_retention_days = 7
-aurora_skip_final_snapshot   = true
-aurora_deletion_protection   = false
+aurora_skip_final_snapshot   = false
+aurora_deletion_protection   = true
 
-# ElastiCache Redis settings
+# ElastiCache Redis: queued jobs, replication, and alarms
+# Required secret, 16-128 characters; set locally or export TF_VAR_elasticache_auth_token.
+# elasticache_auth_token = ""
+# noeviction protects queued keys; alarm_actions must be set for alarm notifications.
 elasticache_node_type                    = "cache.t4g.micro"
 elasticache_num_cache_clusters           = 1
 elasticache_parameter_group_family       = "redis7"

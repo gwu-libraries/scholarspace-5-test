@@ -12,13 +12,16 @@ module Scholarspace
     config.load_defaults 7.2
     config.add_autoload_paths_to_load_path = true
 
+    # I think we have a vestigial fedora adapter somewhere and it's throwing an error in prod - this works for just ensuring we're not using fedora at all.
+    config.middleware.delete ActiveFedora::LdpCache
+
     %w[work_level file_set_level collection_level].each do |level|
       Rails.autoloaders.main.collapse(Rails.root.join('app/indexers', level))
       concerns_path = Rails.root.join('app/indexers', level, 'concerns')
       Rails.autoloaders.main.collapse(concerns_path) if concerns_path.directory?
     end
 
-    %w[work_level collection_level].each do |level|
+    %w[work_level file_set_level collection_level].each do |level|
       Rails.autoloaders.main.collapse(Rails.root.join('app/forms', level))
     end
 

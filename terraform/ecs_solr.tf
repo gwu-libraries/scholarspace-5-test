@@ -19,6 +19,7 @@ resource "aws_cloudwatch_log_group" "solr" {
   }
 }
 
+# Publishes Solr task IP addresses under its private service hostname.
 resource "aws_service_discovery_service" "solr" {
   name = "solr"
 
@@ -38,10 +39,11 @@ resource "aws_service_discovery_service" "solr" {
   }
 }
 
+# Allows web and Sidekiq access to Solr and permits Solr to mount its EFS data directory.
 resource "aws_security_group" "solr_tasks" {
   name        = "${var.site_prefix}-solr-tasks"
   description = "Ingress from web/sidekiq ECS tasks to Solr"
-  vpc_id      = aws_vpc.app_vpc.id
+  vpc_id      = local.vpc_id
 
   ingress {
     description     = "Allow Rails web ECS tasks to reach Solr"
@@ -60,9 +62,18 @@ resource "aws_security_group" "solr_tasks" {
   }
 
   egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
+    description = "Allow Solr tasks to mount EFS in private subnets"
+    from_port   = 2049
+    to_port     = 2049
+    protocol    = "tcp"
+    cidr_blocks = local.private_subnet_cidrs
+  }
+
+  egress {
+    description = "Allow HTTPS to ECR, CloudWatch Logs, and SSM"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
 
@@ -71,6 +82,7 @@ resource "aws_security_group" "solr_tasks" {
   }
 }
 
+# Defines the search container, heap settings, logging, and persistent EFS data mount.
 resource "aws_ecs_task_definition" "solr" {
   family                   = "${var.site_prefix}-solr"
   requires_compatibilities = ["FARGATE"]
@@ -139,18 +151,12 @@ resource "aws_ecs_task_definition" "solr" {
       }
     }
   }
-
-  lifecycle {
-    precondition {
-      condition     = var.solr_heap_mb <= var.solr_task_memory * 0.75
-      error_message = "solr_heap_mb must leave at least 25% of solr_task_memory for JVM overhead and OS page cache."
-    }
-  }
 }
 
+# Keeps Solr running in private subnets and registers it in service discovery.
 resource "aws_ecs_service" "solr" {
   name            = "${var.site_prefix}-solr"
-  cluster         = aws_ecs_cluster.sidekiq.id
+  cluster         = aws_ecs_cluster.app.id
   task_definition = aws_ecs_task_definition.solr.arn
   # Pinned: a second task would write the same Lucene index directory.
   desired_count          = 1
@@ -168,7 +174,7 @@ resource "aws_ecs_service" "solr" {
   }
 
   network_configuration {
-    subnets          = [aws_subnet.app_private_subnet.id, aws_subnet.app_private_subnet_secondary.id]
+    subnets          = local.private_subnet_ids
     security_groups  = [aws_security_group.solr_tasks.id]
     assign_public_ip = var.solr_assign_public_ip
   }

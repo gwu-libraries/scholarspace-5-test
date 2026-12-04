@@ -1,21 +1,26 @@
+# The container root is read-only; these writable paths use per-task ephemeral volumes, not EFS.
+locals {
+  fits_writable_paths = {
+    processing  = "/processing"
+    uploads     = "/usr/local/tomcat/webapps/fits/upload"
+    tmp         = "/tmp"
+    fits_logs   = "/var/log/fits"
+    tomcat_logs = "/usr/local/tomcat/logs"
+    tomcat_temp = "/usr/local/tomcat/temp"
+    tomcat_work = "/usr/local/tomcat/work"
+  }
+}
+
 resource "aws_cloudwatch_log_group" "fits" {
-  name              = local.ecs_log_groups.fits.name
-  retention_in_days = local.ecs_log_groups.fits.retention_in_days
+  name              = "/ecs/${var.site_prefix}/fits"
+  retention_in_days = var.fits_log_retention_days
 
   tags = {
     Name = "${var.site_prefix}-fits"
   }
 }
 
-resource "aws_service_discovery_private_dns_namespace" "internal" {
-  name = "${var.site_prefix}.${var.fits_service_discovery_namespace}"
-  vpc  = aws_vpc.app_vpc.id
-
-  tags = {
-    Name = "${var.site_prefix}-internal"
-  }
-}
-
+# Publishes FITS task IP addresses under its private service hostname.
 resource "aws_service_discovery_service" "fits" {
   name = "fits"
 
@@ -35,10 +40,11 @@ resource "aws_service_discovery_service" "fits" {
   }
 }
 
+# Allows web and Sidekiq tasks to reach FITS on port 8080.
 resource "aws_security_group" "fits_tasks" {
   name        = "${var.site_prefix}-fits-tasks"
   description = "Ingress from web/sidekiq ECS tasks to FITS"
-  vpc_id      = aws_vpc.app_vpc.id
+  vpc_id      = local.vpc_id
 
   ingress {
     description     = "Allow Rails web ECS tasks to reach FITS"
@@ -57,9 +63,10 @@ resource "aws_security_group" "fits_tasks" {
   }
 
   egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
+    description = "Allow HTTPS to ECR, CloudWatch Logs, and SSM"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
 
@@ -68,6 +75,7 @@ resource "aws_security_group" "fits_tasks" {
   }
 }
 
+# Defines the FITS file-characterization container, compute resources, port, and logging.
 resource "aws_ecs_task_definition" "fits" {
   family                   = "${var.site_prefix}-fits"
   requires_compatibilities = ["FARGATE"]
@@ -79,9 +87,17 @@ resource "aws_ecs_task_definition" "fits" {
 
   container_definitions = jsonencode([
     {
-      name      = "fits"
-      image     = var.fits_image
-      essential = true
+      name                   = "fits"
+      image                  = var.fits_image
+      essential              = true
+      readonlyRootFilesystem = true
+      mountPoints = [
+        for name, path in local.fits_writable_paths : {
+          sourceVolume  = name
+          containerPath = path
+          readOnly      = false
+        }
+      ]
       portMappings = [
         {
           containerPort = 8080
@@ -99,15 +115,23 @@ resource "aws_ecs_task_definition" "fits" {
       }
     }
   ])
+
+  dynamic "volume" {
+    for_each = local.fits_writable_paths
+    content {
+      name = volume.key
+    }
+  }
 }
 
+# Terraform owns the fixed FITS task count; this service does not autoscale.
 resource "aws_ecs_service" "fits" {
   name                   = "${var.site_prefix}-fits"
-  cluster                = aws_ecs_cluster.sidekiq.id
+  cluster                = aws_ecs_cluster.app.id
   task_definition        = aws_ecs_task_definition.fits.arn
   desired_count          = var.fits_desired_count
   launch_type            = "FARGATE"
-  enable_execute_command = true
+  enable_execute_command = false
 
   deployment_minimum_healthy_percent = 50
   deployment_maximum_percent         = 200
@@ -118,54 +142,12 @@ resource "aws_ecs_service" "fits" {
   }
 
   network_configuration {
-    subnets          = [aws_subnet.app_private_subnet.id, aws_subnet.app_private_subnet_secondary.id]
+    subnets          = local.private_subnet_ids
     security_groups  = [aws_security_group.fits_tasks.id]
     assign_public_ip = var.fits_assign_public_ip
   }
 
   service_registries {
     registry_arn = aws_service_discovery_service.fits.arn
-  }
-}
-
-resource "aws_appautoscaling_target" "fits" {
-  max_capacity       = var.fits_max_capacity
-  min_capacity       = var.fits_min_capacity
-  resource_id        = "service/${aws_ecs_cluster.sidekiq.name}/${aws_ecs_service.fits.name}"
-  scalable_dimension = "ecs:service:DesiredCount"
-  service_namespace  = "ecs"
-}
-
-resource "aws_appautoscaling_policy" "fits_cpu" {
-  name               = "${var.site_prefix}-fits-cpu"
-  policy_type        = "TargetTrackingScaling"
-  resource_id        = aws_appautoscaling_target.fits.resource_id
-  scalable_dimension = aws_appautoscaling_target.fits.scalable_dimension
-  service_namespace  = aws_appautoscaling_target.fits.service_namespace
-
-  target_tracking_scaling_policy_configuration {
-    predefined_metric_specification {
-      predefined_metric_type = "ECSServiceAverageCPUUtilization"
-    }
-    target_value       = var.fits_target_cpu_utilization
-    scale_in_cooldown  = 120
-    scale_out_cooldown = 120
-  }
-}
-
-resource "aws_appautoscaling_policy" "fits_memory" {
-  name               = "${var.site_prefix}-fits-memory"
-  policy_type        = "TargetTrackingScaling"
-  resource_id        = aws_appautoscaling_target.fits.resource_id
-  scalable_dimension = aws_appautoscaling_target.fits.scalable_dimension
-  service_namespace  = aws_appautoscaling_target.fits.service_namespace
-
-  target_tracking_scaling_policy_configuration {
-    predefined_metric_specification {
-      predefined_metric_type = "ECSServiceAverageMemoryUtilization"
-    }
-    target_value       = var.fits_target_memory_utilization
-    scale_in_cooldown  = 120
-    scale_out_cooldown = 120
   }
 }

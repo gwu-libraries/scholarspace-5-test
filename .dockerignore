@@ -18,6 +18,21 @@ derivatives
 vendor/bundle
 .bundle
 
+*.env
+**/*.env
+*.env.*
+**/*.env.*
+.env*
+**/.env*
+*.pem
+**/*.pem
+*.key
+**/*.key
+*.p12
+**/*.p12
+*.pfx
+**/*.pfx
+
 # Build/deploy metadata not needed inside the app image.
 terraform
 *.tfstate

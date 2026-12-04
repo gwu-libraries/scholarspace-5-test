@@ -13,8 +13,9 @@ x-scholarspace-test-worker-environment: &scholarspace-test-worker-environment
   RAILS_ENV: test
   RAILS_ROOT: /app/scholarspace
   HOME: /app/scholarspace
-  VALKYRIE_METADATA_ADAPTER: fedora_metadata
-  VALKYRIE_STORAGE_ADAPTER: fedora_storage
+  VALKYRIE_METADATA_ADAPTER: pg_metadata
+  VALKYRIE_STORAGE_ADAPTER: versioned_disk_storage
+  HYRAX_STORAGE_PATH: /app/scholarspace/tmp/test_storage
 
 x-scholarspace-test-worker: &scholarspace-test-worker
   image: scholarspace-worker-test:${RAILS_TAG:-latest}
@@ -31,8 +32,6 @@ x-scholarspace-test-worker: &scholarspace-test-worker
     redis:
       condition: service_healthy
     solr:
-      condition: service_healthy
-    fedora:
       condition: service_healthy
     fits:
       condition: service_started
@@ -61,8 +60,9 @@ services:
       - RAILS_ENV=test
       - RAILS_ROOT=/app/scholarspace
       - HOME=/app/scholarspace # this is needed because alpine (the image we're using), uses HOME
-      - VALKYRIE_METADATA_ADAPTER=fedora_metadata
-      - VALKYRIE_STORAGE_ADAPTER=fedora_storage
+      - VALKYRIE_METADATA_ADAPTER=pg_metadata
+      - VALKYRIE_STORAGE_ADAPTER=versioned_disk_storage
+      - HYRAX_STORAGE_PATH=/app/scholarspace/tmp/test_storage
       - HYRAX_DERIVATIVES_PATH=/app/scholarspace/tmp/derivatives
     depends_on:
       app-volumes-init:
@@ -72,8 +72,6 @@ services:
       redis:
         condition: service_healthy
       solr:
-        condition: service_healthy
-      fedora:
         condition: service_healthy
       fits:
         condition: service_started
@@ -161,10 +159,6 @@ services:
   memcached:
     ports:
       - "11212:11211"
-
-  fedora:
-    ports:
-      - "18080:8080"
 
   fits:
     ports:
