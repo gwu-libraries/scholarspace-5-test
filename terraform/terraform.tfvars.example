@@ -6,14 +6,19 @@ aws_region  = "us-west-2"
 site_prefix = ""
 
 # Existing network and ingress
-# The ALB, listener, certificates, WAF, and subnet routing are externally managed.
+# The ALB, listener, certificates, and WAF are externally managed.
 existing_alb = {
   arn                = "arn:aws:elasticloadbalancing:us-west-2:123456789012:loadbalancer/app/shared/0123456789abcdef"
   https_listener_arn = "arn:aws:elasticloadbalancing:us-west-2:123456789012:listener/app/shared/0123456789abcdef/0123456789abcdef"
-  private_subnet_ids = ["subnet-0123456789abcdef0", "subnet-0123456789abcdef1"]
   hostname           = "test.repository.library.gwu.edu"
   rule_priority      = 100
 }
+
+# Replace these examples with approved, non-overlapping CIDRs in the ALB's VPC.
+application_subnets = [
+  { cidr_block = "10.0.1.0/24", availability_zone = "us-west-2b" },
+  { cidr_block = "10.0.2.0/24", availability_zone = "us-west-2c" },
+]
 
 # Shared private DNS for FITS and Solr.
 fits_service_discovery_namespace = "internal"

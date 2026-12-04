@@ -11,11 +11,10 @@ variable "site_prefix" {
 
 # Existing network and shared private DNS
 variable "existing_alb" {
-  description = "Reuse an externally managed ALB, HTTPS listener, VPC, and two private subnets in distinct AZs. Its certificates, security-group egress, routing, and WAF remain externally managed."
+  description = "Existing ALB and HTTPS listener; the VPC, certificates, ALB security-group egress, and WAF remain externally managed."
   type = object({
     arn                = string
     https_listener_arn = string
-    private_subnet_ids = tuple([string, string])
     hostname           = string
     rule_priority      = number
   })
@@ -26,9 +25,18 @@ variable "existing_alb" {
     error_message = "existing_alb.rule_priority must be between 1 and 50000 and unused on the listener."
   }
 
+}
+
+variable "application_subnets" {
+  description = "Two approved, non-overlapping subnet CIDRs and availability zones in the ALB's VPC"
+  type = tuple([
+    object({ cidr_block = string, availability_zone = string }),
+    object({ cidr_block = string, availability_zone = string }),
+  ])
+
   validation {
-    condition     = var.existing_alb.private_subnet_ids[0] != var.existing_alb.private_subnet_ids[1]
-    error_message = "existing_alb.private_subnet_ids must contain two distinct subnets."
+    condition     = var.application_subnets[0].availability_zone != var.application_subnets[1].availability_zone
+    error_message = "application_subnets must be in two distinct availability zones."
   }
 }
 
