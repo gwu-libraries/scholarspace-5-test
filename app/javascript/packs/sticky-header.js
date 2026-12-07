@@ -1,28 +1,19 @@
 // toggles .is-sticky on header.top-header once it's top of viewport
 // same behavior as library website except this attaches every turbolinks/turbo navigation (fresh DOM node each time)
 
-function initStickyHeader() {
+function updateStickyHeader() {
   const header = document.querySelector('header.top-header');
-  if (!header || !('IntersectionObserver' in window)) return;
+  if (!header) return;
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        header.classList.toggle('is-sticky', entry.intersectionRatio < 1);
-      });
-    },
-    { threshold: [1] },
-  );
-
-  observer.observe(header);
+  if (window.scrollY <= 0) {
+    header.classList.remove('is-sticky');
+  } else if (window.scrollY > header.offsetHeight) {
+    header.classList.add('is-sticky');
+  }
 }
 
-document.addEventListener('turbolinks:load', initStickyHeader);
-document.addEventListener('turbo:load', initStickyHeader);
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initStickyHeader, { once: true });
-} else {
-  initStickyHeader();
-}
-
+// window/document listeners survive turbolinks... the header is looked up each time
+window.addEventListener('scroll', updateStickyHeader, { passive: true });
+document.addEventListener('turbolinks:load', updateStickyHeader);
+document.addEventListener('turbo:load', updateStickyHeader);
+updateStickyHeader();

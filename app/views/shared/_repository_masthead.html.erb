@@ -1,0 +1,19 @@
+<% show_search = local_assigns.fetch(:show_search, true) %>
+<header class="top-header repository-header repository-header--<%= repository_site || :scholarspace %> <%= local_assigns[:placement_class] %>" aria-label="<%= repository_site_name %>">
+  <nav id="masthead" class="navbar" aria-label="<%= repository_site_name %>">
+    <div id="logo-title">
+      <%= link_to repository_home_path, id: 'logo', class: 'navbar-brand' do %>
+        <%= image_tag 'gw_monogram_2c.png', alt: repository_site_name, class: 'logo-image' %>
+      <% end %>
+      <div id="app-name">
+        <span id="header-app-name"><%= link_to repository_site_name, repository_home_path %></span>
+        <span id="header-subtitle"><%= t('hyrax.footer.service_html') %></span>
+      </div>
+    </div>
+    <% if show_search %>
+      <div id="masthead-search-wrap">
+        <%= render 'shared/masthead_search' %>
+      </div>
+    <% end %>
+  </nav>
+</header>

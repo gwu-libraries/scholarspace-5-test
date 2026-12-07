@@ -1,16 +1,1 @@
-<header class="top-header repository-header repository-header--scholarspace" aria-label="ScholarSpace">
-  <nav id="masthead" class="navbar" aria-label="ScholarSpace">
-    <div id="logo-title">
-      <%= link_to main_app.scholarspace_path, id: 'logo', class: 'navbar-brand' do %>
-        <%= image_tag 'gw_monogram_2c.png', alt: 'ScholarSpace', class: 'logo-image' %>
-      <% end %>
-      <div id="app-name">
-        <span id="header-app-name"><%= application_name %></span>
-        <span id="header-subtitle"><%= t('hyrax.footer.service_html') %></span>
-      </div>
-    </div>
-    <div id="masthead-search-wrap">
-      <%= render 'shared/masthead_search' %>
-    </div>
-  </nav>
-</header>
+<%= render 'shared/repository_masthead' %>

@@ -1,0 +1,43 @@
+<div class="login-container">
+  <h1>Staff Login</h1>
+
+  <% if devise_mapping.omniauthable? && resource_class.omniauth_providers.any? %>
+    <% resource_class.omniauth_providers.each do |provider| %>
+      <%= button_to "Sign in with #{provider == :saml ? 'SSO' : OmniAuth::Utils.camelize(provider)}",
+                    omniauth_authorize_path(resource_name, provider),
+                    class: "btn btn-primary", form_class: "sso-login", data: { turbo: false } %>
+    <% end %>
+    <p class="or">or:</p>
+  <% end %>
+
+  <div class="login-box">
+    <h2>Log In</h2>
+
+    <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
+      <div class="field">
+        <%= f.label :email %>
+        <%= f.email_field :email, autofocus: true, autocomplete: "email" %>
+      </div>
+
+      <div class="field">
+        <%= f.label :password %>
+        <%= f.password_field :password, autocomplete: "current-password" %>
+      </div>
+
+      <% if devise_mapping.rememberable? %>
+        <div class="field remember-me">
+          <%= f.check_box :remember_me %>
+          <%= f.label :remember_me %>
+        </div>
+      <% end %>
+
+      <div class="actions">
+        <%= f.submit "Log in" %>
+      </div>
+    <% end %>
+
+    <% if devise_mapping.recoverable? %>
+      <%= link_to "Forgot your password?", new_password_path(resource_name), class: "forgot-password" %>
+    <% end %>
+  </div>
+</div>

@@ -1,6 +1,6 @@
 <section class="homepage-browse-cards">
   <div class="homepage-browse-cards-grid">
-    <%= link_to main_app.search_catalog_path(f: { resource_type_sim: ['Article'] }), class: "browse-card" do %>
+    <%= link_to repository_catalog_path(f: { resource_type_sim: ['Article'] }), class: "browse-card" do %>
       <h2 class="browse-card-title">Articles</h2>
       <div class="browse-card-desc">
         <%= image_tag 'articles.png', alt: 'Article', class: 'browse-card-img' %>
@@ -8,7 +8,7 @@
       </div>
     <% end %>
 
-    <%= link_to main_app.search_catalog_path(f: { resource_type_sim: ['Journal'] }), class: "browse-card" do %>
+    <%= link_to repository_catalog_path(f: { resource_type_sim: ['Journal'] }), class: "browse-card" do %>
       <h2 class="browse-card-title">Journals</h2>
       <div class="browse-card-desc">
         <%= image_tag 'journals.png', alt: 'Journal', class: 'browse-card-img  journal' %>
@@ -16,7 +16,7 @@
       </div>
     <% end %>
 
-    <%= link_to main_app.search_catalog_path(f: { has_model_ssim: ['GwEtd'] }), class: "browse-card" do %>
+    <%= link_to repository_catalog_path(f: { has_model_ssim: ['GwEtd'] }), class: "browse-card" do %>
       <h2 class="browse-card-title">ETDs</h2>
       <div class="browse-card-desc">
         <%= image_tag "etds.png", alt: "ETD", class: "browse-card-img" %>
