@@ -1,11 +1,16 @@
 <header class="top-header repository-header repository-header--digitalstacks" aria-label="Digital Stacks">
   <nav id="masthead" class="navbar" aria-label="Digital Stacks">
-    <%= link_to 'Digital Stacks', main_app.digitalstacks_path, id: 'logo', class: 'navbar-brand' %>
-    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#top-navbar-collapse" aria-expanded="false" aria-controls="top-navbar-collapse" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse justify-content-end" id="top-navbar-collapse">
-      <%= render '/user_util_links' %>
+    <div id="logo-title">
+      <%= link_to main_app.digitalstacks_path, id: 'logo', class: 'navbar-brand' do %>
+        <%= image_tag 'gw_monogram_2c.png', alt: 'Digital Stacks', class: 'logo-image' %>
+      <% end %>
+      <div id="app-name">
+        <span id="header-app-name"><%= application_name %></span>
+        <span id="header-subtitle"><%= t('hyrax.footer.service_html') %></span>
+      </div>
+    </div>
+    <div id="masthead-search-wrap">
+      <%= render 'shared/masthead_search' %>
     </div>
   </nav>
 </header>

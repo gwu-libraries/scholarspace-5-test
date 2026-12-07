@@ -10,4 +10,8 @@ module ApplicationHelper
   def repository_catalog_path(options = {})
     main_app.public_send("search_#{repository_site}_catalog_path", options)
   end
+
+  def masthead_homepage?
+    controller_path.end_with?('homepage') && action_name == 'index'
+  end
 end

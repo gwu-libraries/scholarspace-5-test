@@ -9,11 +9,8 @@
         <span id="header-subtitle"><%= t('hyrax.footer.service_html') %></span>
       </div>
     </div>
-    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#top-navbar-collapse" aria-expanded="false" aria-controls="top-navbar-collapse" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse justify-content-end" id="top-navbar-collapse">
-      <%= render '/user_util_links' %>
+    <div id="masthead-search-wrap">
+      <%= render 'shared/masthead_search' %>
     </div>
   </nav>
 </header>

@@ -7,11 +7,11 @@
       <h1 class="homepage-hero-title"><%= application_name %></h1>
       </div>
       <div class="homepage-hero-description">
-        <p class="homepage-subtitle">
-          <%= t('hyrax.homepage.hero.subtitle') %>
-        </p>
+        <h2 class="homepage-subtitle">
+        <%= t("hyrax.homepage.hero.subtitle_#{repository_site}") %>
+        </h2>
         <p class="homepage-intro-text">
-          <%= t('hyrax.homepage.hero.intro_text') %>
+        <%= t("hyrax.homepage.hero.intro_text_#{repository_site}") %>
         </p>
       </div>
     <%= render 'hyrax/homepage/hero_search_form' %>

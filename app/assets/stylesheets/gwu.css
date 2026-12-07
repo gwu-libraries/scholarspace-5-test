@@ -113,6 +113,23 @@ h2 {
   font-weight: 400;
 }
 
+.btn.btn-primary {
+  border-radius: 0;
+  color: var(--gw-white);
+  background-color: var(--gw-blue);
+  border: none;
+  border-color: transparent;
+  outline: none;
+  box-shadow: none;
+  padding: 0.5rem 1rem;
+
+  &:hover,
+  &:focus {
+    background-color: var(--gw-buff-light);
+    color: var(--gw-dark-blue);
+  }
+}
+
 html {
 min-height: 100%;
 }
@@ -157,6 +174,9 @@ gap: 1rem;
   display: flex;
   align-items: center;
   justify-content: start;
+  padding: 0 1rem 0 0.2rem;
+  margin-right: 0.4rem;
+  border-right: 1px solid var(--gw-dark-grey);
 
   #app-name {
     display: flex;
@@ -211,6 +231,7 @@ flex-wrap: nowrap;
     white-space: nowrap;
     display: flex;
     align-items: center;
+    padding: 1rem 1.3rem;
   }
 }
 
@@ -265,11 +286,15 @@ header.top-header {
 nav#masthead {
   display: flex;
   align-items: center;
+  justify-content: start;
   width: 100%;
-  /* max-width: 81rem; */
   min-height: 4rem;
   margin-inline: auto;
   background-color: #fff;
+
+  #masthead-search-wrap #search-submit-header {
+    padding: 1rem 1.3rem;
+  }
 
   a#logo {
     width: auto;
@@ -371,16 +396,32 @@ margin: 0;
       text-shadow: #033c5a 1px 1px, #000 0 0 6px;
 }
 
-.homepage-hero-description {
-margin: 0;
-      width: 100%;
-      max-width: 100%;
-      color: var(--gw-white);
-      text-shadow: #033c5a 1px 1px, #000 0 0 6px;
+.homepage-subtitle > span,
+.homepage-intro-text > span {
+  color: var(--gw-white);
+}
 
-      p {
-        color: var(--gw-white);
-      }
+.homepage-hero-description {
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  color: var(--gw-white);
+  text-shadow: #033c5a 1px 1px, #000 0 0 6px;
+
+  h2.homepage-subtitle {
+    width: fit-content;
+    color: var(--gw-white);
+    font-size: 1.3rem;
+    font-family: var(--gw-font-body);
+    border-bottom: 1px solid var(--gw-buff);
+    font-weight: 300;
+    padding-bottom: 0.3rem;
+    padding-right: 0.5rem;
+  }
+
+  p {
+    color: var(--gw-white);
+  }
 }
 
 .hero-search-form {
