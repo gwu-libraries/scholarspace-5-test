@@ -4,7 +4,6 @@ import * as styles from './FilePanel.module.css';
 
 const FilePanelGroup = ({ label, count, children, defaultOpen = true, headerActions = null }) => {
   const [open, setOpen] = useState(defaultOpen !== false);
-  const toggleLabel = `${open ? '\u25BE' : '\u25B8'}${label} (${count})`;
 
   return (
     <div className={styles.groupRoot}>
@@ -12,10 +11,11 @@ const FilePanelGroup = ({ label, count, children, defaultOpen = true, headerActi
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
-          className={`btn btn-default btn-xs ${styles.groupToggle}`}
+          className={styles.groupToggle}
           aria-expanded={open}
         >
-          {toggleLabel}
+          <span className={styles.groupArrow} aria-hidden="true">{open ? '\u25BE' : '\u25B8'}</span>
+          {`${label} (${count})`}
         </button>
         {headerActions && <div className={styles.groupHeaderActions}>{headerActions}</div>}
       </div>

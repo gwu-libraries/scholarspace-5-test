@@ -1,17 +1,16 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import * as styles from './DeepSearch.module.css';
 
 const DeepSearch = ({ query, imageResults = [], pdfResults = [], avResults = [], currentFileId, onViewResult }) => {
   const [searchTerm, setSearchTerm] = useState(query || '');
   const [searchScope, setSearchScope] = useState('all_files');
-  const [results, setResults] = useState({ query, imageResults, pdfResults, avResults });
+  const [results, setResults] = useState({ query: '', imageResults, pdfResults, avResults });
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState('');
   const hasResults = results.imageResults.length > 0 || results.pdfResults.length > 0 || results.avResults.length > 0;
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    const term = searchTerm.trim();
+  const runSearch = async (value) => {
+    const term = value.trim();
     if (!term || typeof window === 'undefined') return;
 
     setSearching(true);
@@ -30,6 +29,17 @@ const DeepSearch = ({ query, imageResults = [], pdfResults = [], avResults = [],
       setSearching(false);
     }
   };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    runSearch(searchTerm);
+  };
+
+  // runs the search once on load when the page URL already has a query (has a ?q=)
+  // generally helpful but also solved the specific problem of what to do when the search is in another tab (it is) but the purpose of the url was to show search results (see PanelTabs.jsx)
+  useEffect(() => {
+    runSearch(query || '');
+  }, []);
 
   const handleResultClick = (event, result) => {
     if (onViewResult?.(result)) event.preventDefault();

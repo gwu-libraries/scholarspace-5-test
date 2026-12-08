@@ -10,7 +10,7 @@ import {
   toRampSelection,
 } from './viewers/rendering';
 import {
-  CollapsibleSection,
+  PanelTabs,
   ToolsPanel,
   useAvailableHeight,
   WorkShowHeader,
@@ -357,31 +357,53 @@ const WorkShow = ({
             creators={creators}
             catalogPath={catalogPath}
             affiliation={affiliation}
-            descriptions={descriptions}
-            abstracts={abstracts}
           />
 
-          <DeepSearch {...deepSearch} currentFileId={currentFileId} onViewResult={onViewSearchResult} />
-
-          <WorkShowMetadata metadata={panelMetadata} catalogPath={catalogPath} />
-
-          <section className={`${styles.sidebarSection} ${styles.filePanel}`}>
-            <Suspense fallback={<p>Loading files...</p>}>
-              {filePanelEnabled ? (
-                <CollapsibleSection title="Files">
-                  <FilePanelTabs
-                    originalMembers={originalMembers}
-                    serviceMembers={serviceMembers}
-                    canViewServiceFiles={canViewServiceFiles}
-                    onViewMember={hasViewerActionMembers ? onViewMember : undefined}
-                    onViewReadingMode={readingModePdf?.fileUrl ? onViewReadingMode : undefined}
+          <PanelTabs
+            key={id}
+            label="Work information"
+            initialTabId={deepSearch?.query?.trim() ? 'search' : 'about'}
+            tabs={[
+              {
+                id: 'about',
+                label: 'About',
+                content: (
+                  <WorkShowMetadata
+                    metadata={panelMetadata}
+                    catalogPath={catalogPath}
+                    descriptions={descriptions}
+                    abstracts={abstracts}
                   />
-                </CollapsibleSection>
-              ) : (
-                <p>File lists are loading in the background.</p>
-              )}
-            </Suspense>
-          </section>
+                ),
+              },
+              {
+                id: 'files',
+                label: 'Files',
+                content: (
+                  <div className={styles.filePanel}>
+                    <Suspense fallback={<p>Loading files...</p>}>
+                      {filePanelEnabled ? (
+                        <FilePanelTabs
+                          originalMembers={originalMembers}
+                          serviceMembers={serviceMembers}
+                          canViewServiceFiles={canViewServiceFiles}
+                          onViewMember={hasViewerActionMembers ? onViewMember : undefined}
+                          onViewReadingMode={readingModePdf?.fileUrl ? onViewReadingMode : undefined}
+                        />
+                      ) : (
+                        <p>File lists are loading in the background.</p>
+                      )}
+                    </Suspense>
+                  </div>
+                ),
+              },
+              {
+                id: 'search',
+                label: 'Search',
+                content: <DeepSearch {...deepSearch} currentFileId={currentFileId} onViewResult={onViewSearchResult} />,
+              },
+            ]}
+          />
         </ToolsPanel>
 
         <section className={styles.viewerColumn} aria-label="File viewer">

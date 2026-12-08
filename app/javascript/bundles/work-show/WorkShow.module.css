@@ -33,19 +33,8 @@
   overflow: hidden;
 }
 
-.sidebarSection {
-  padding-bottom: 24px;
-  margin-bottom: 24px;
-  border-bottom: 1px solid #d7dce2;
-}
-
-.sidebarSection:last-child {
-  padding-bottom: 0;
-  margin-bottom: 0;
-  border-bottom: 0;
-}
-
 .filePanel {
+  margin: 1rem 0;
   overflow-x: auto;
 }
 

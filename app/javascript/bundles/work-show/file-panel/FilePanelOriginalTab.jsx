@@ -29,7 +29,7 @@ const FilePanelOriginalTab = ({ members, onViewMember = undefined, onViewReading
 
   return (
     <>
-      {groups.map((group) => {
+      {groups.map((group, groupIndex) => {
         const currentPage = pageForGroup(group.label);
         const totalPages = Math.max(1, Math.ceil(group.members.length / MEMBERS_PER_PAGE));
         const safePage = Math.min(currentPage, totalPages);
@@ -44,7 +44,7 @@ const FilePanelOriginalTab = ({ members, onViewMember = undefined, onViewReading
             key={group.label}
             label={group.label}
             count={group.members.length}
-            defaultOpen={false}
+            defaultOpen={groupIndex === 0}
           >
             {group.label === 'Images' && onViewReadingMode && (
               <div className={styles.groupInlineAction}>

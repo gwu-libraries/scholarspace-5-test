@@ -8,8 +8,8 @@ const FilePanelTable = ({ members, onViewMember = undefined, showViewColumn = tr
   <table className={`table table-sm ${styles.fileTable}`}>
     <thead>
       <tr>
-        {showViewColumn && <th>View</th>}
-        <th>Thumbnail</th>
+        {showViewColumn && <th className={styles.cellView}>View</th>}
+        <th className={styles.cellThumbnail}>Thumbnail</th>
         <th>Title</th>
         <th>Date Uploaded</th>
         <th>Download</th>
