@@ -1,4 +1,9 @@
-<% work_show_props = @presenter.work_show_props(self) %>
+<% work_show_props = @presenter.work_show_props(self).merge(
+     breadcrumbsHtml: render_breadcrumbs(builder: Hyrax.config.breadcrumb_builder).to_s,
+     footerHtml: render('shared/footer').to_s
+   ) %>
+<% content_for(:breadcrumbs_in_view, 'true') %>
+<% content_for(:footer_in_view, 'true') %>
 
 <% content_for(:head) do %>
   <%= stylesheet_pack_tag "work-show-bundler" %>

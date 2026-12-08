@@ -28,7 +28,7 @@
   flex: 0 0 auto;
   min-width: 7.5rem;
   padding: 0.35rem 0.5rem;
-  border: 1px solid rgba(15, 23, 42, 0.4);
+  border: 1px solid var(--gw-blue);
   background: #fff;
 }
 

@@ -5,8 +5,8 @@
   height: var(--work-show-viewer-height);
   max-height: var(--work-show-viewer-height);
   background: #f4f1ea;
-  border: 1px solid rgba(46, 52, 64, 0.16);
-  border-radius: 8px;
+  border: 1px solid var(--gw-blue);
+  border-radius: 0;
   overflow: hidden;
 }
 

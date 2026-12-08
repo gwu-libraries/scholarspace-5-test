@@ -15,7 +15,7 @@
     <div id="content-wrapper" role="main">
       <%= content_for(:container_header) %>
       <%= render '/flash_msg' %>
-      <%= render_breadcrumbs builder: Hyrax.config.breadcrumb_builder %>
+      <%= render_breadcrumbs builder: Hyrax.config.breadcrumb_builder unless content_for?(:breadcrumbs_in_view) %>
       <% if content_for?(:page_header) %>
         <div class="row">
           <div class="col-12 main-header">
@@ -28,7 +28,7 @@
       <%= render 'shared/read_only' if Flipflop.read_only? %>
       <%= content_for?(:content) ? yield(:content) : yield %>
     </div><!-- /#content-wrapper -->
-    <%= render 'shared/footer' %>
+    <%= render 'shared/footer' unless content_for?(:footer_in_view) %>
     <%= render 'shared/modal' %>
   </body>
 </html>

@@ -17,12 +17,7 @@
 }
 
 .affiliation {
-  position: absolute;
-  top: 0;
-  right: 0;
-  max-width: 40%;
   font-weight: 700;
-  text-align: right;
 }
 
 .label {
@@ -31,13 +26,4 @@
 
 .description {
   margin: 0 0 12px;
-}
-
-@media (max-width: 640px) {
-  .affiliation {
-    position: static;
-    max-width: none;
-    margin-bottom: 8px;
-    text-align: left;
-  }
 }

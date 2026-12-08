@@ -318,8 +318,9 @@ margin-left: 0;
 header.top-header {
   display: flex;
   align-items: center;
-  height: 8rem;
+  height: 7rem;
   background-color: var(--gw-white);
+  border-bottom: 1px solid var(--gw-blue);
 
   @media (min-width: 57em) {
     position: sticky;
@@ -331,7 +332,7 @@ header.top-header {
     }
 
     &.is-sticky nav#masthead {
-      padding-block: 0.4rem;
+      padding-block: 0.25rem;
       min-height: 0;
       height: unset;
 
@@ -368,7 +369,7 @@ header.top-header {
       flex-direction: row;
       flex-wrap: nowrap;
       align-items: center;
-      padding-block: 0.4rem;
+      padding-block: 0.25rem;
       min-height: 0;
       height: unset;
 
@@ -912,6 +913,41 @@ margin: 0;
   }
 }
 
+/* footer override for works pages (small)... most of these styles are in WorkShow.module.css */
+
+aside footer.site-footer {
+  padding-left: 0;
+  padding-block: 1rem;
+
+  > .container-fluid {
+    justify-content: space-between;
+    padding-left: 0;
+
+    .footer-left > img.footer-logo {
+      width: 5.5rem;
+    }
+
+    .footer-right {
+      max-width: min(27rem, 100%);
+    }
+
+    .footer-list {
+      font-size: 0.8rem;
+      line-height: 0.7;
+
+      > ul {
+        padding-left: 0;
+        flex-wrap: wrap;
+        justify-content: end;
+
+        > li {
+          text-wrap: nowrap;
+        }
+      }
+    }
+  }
+}
+
 /* misc ui elements like dropdowns, menus, etc */
 
 .dropdown-menu,
@@ -1161,5 +1197,59 @@ h3.search-result-title > a {
   .pagination,
   .search-widgets {
     justify-content: center;
+  }
+}
+
+@media (min-width: 75rem) {
+  .sort-pagination > .search-widgets {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+  }
+}
+
+select,
+.custom-select,
+.select2-container .select2-choice,
+.select2-container-multi .select2-choices {
+  border: 1px solid var(--gw-blue);
+}
+
+.applied-filter .constraint-value.btn.btn-outline-secondary {
+  background-color: var(--gw-white);
+  border: 1px solid var(--gw-blue);
+  color: var(--gw-blue);
+}
+
+#search-results .search-result-wrapper .metadata a,
+#documents .document-metadata a {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 768px) {
+  #search-results .search-result-wrapper > .col-lg-6 {
+    flex: 0 0 75%;
+    max-width: 75%;
+  }
+
+  #search-results .search-result-wrapper .metadata {
+    dt {
+      flex: 0 0 11rem;
+      max-width: 11rem;
+    }
+
+    dd {
+      flex: 1 1 0;
+      max-width: none;
+      min-width: 0;
+    }
+  }
+}
+
+/* metadata overrides for works pages!! */
+aside#work-show-tools {
+  nav.breadcrumb {
+    border: none;
+      padding: 0;
   }
 }

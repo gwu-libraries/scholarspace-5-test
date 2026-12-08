@@ -9,7 +9,13 @@ import {
   isPdfMember,
   toRampSelection,
 } from './viewers/rendering';
-import { CollapsibleSection, WorkShowHeader, WorkShowMetadata } from './shared';
+import {
+  CollapsibleSection,
+  ToolsPanel,
+  useAvailableHeight,
+  WorkShowHeader,
+  WorkShowMetadata,
+} from './shared';
 import DeepSearch from './deep-search/DeepSearch';
 
 const loadRamp = () => import(
@@ -167,6 +173,8 @@ const WorkShow = ({
   canViewServiceFiles,
   readingModePdf = null,
   deepSearch,
+  breadcrumbsHtml = '',
+  footerHtml = '',
 }) => {
   const headerMetadataNames = ['description_tesim', 'abstract_tesim'];
   const headerMetadata = metadata.filter((field) => headerMetadataNames.includes(field.name));
@@ -201,6 +209,7 @@ const WorkShow = ({
   const [viewerEnabled, setViewerEnabled] = useState(() => Boolean(initialImageFocus.canvasId) || !shouldDeferViewerLoad({ viewer, originalMembers }));
   const [filePanelEnabled, setFilePanelEnabled] = useState(() => !shouldDeferFilePanelLoad({ originalMembers }));
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const rootRef = useAvailableHeight();
 
   const activatePdfMode = (fileUrl, hocrUrl = null) => {
     if (!fileUrl) return;
@@ -328,28 +337,53 @@ const WorkShow = ({
   };
 
   return (
-    <div className={styles.root}>
-      <WorkShowHeader
-        title={title}
-        creators={creators}
-        catalogPath={catalogPath}
-        affiliation={affiliation}
-        descriptions={descriptions}
-        abstracts={abstracts}
-      />
-      <div className={styles.toolsToggleRow}>
-        <button
-          type="button"
-          className="btn btn-default btn-sm"
-          aria-expanded={sidebarOpen}
-          aria-controls="work-show-tools"
-          onClick={() => setSidebarOpen((open) => !open)}
-        >
-          {sidebarOpen ? 'Hide search and information' : 'Show search and metadata'}
-        </button>
-      </div>
-
+    <div className={styles.root} ref={rootRef}>
       <div className={`${styles.content} ${sidebarOpen ? '' : styles.contentCollapsed}`}>
+        <ToolsPanel
+          open={sidebarOpen}
+          onToggle={() => setSidebarOpen((open) => !open)}
+          footer={footerHtml ? (
+            // eslint-disable-next-line react/no-danger
+            <div dangerouslySetInnerHTML={{ __html: footerHtml }} />
+          ) : null}
+        >
+          {breadcrumbsHtml && (
+            // eslint-disable-next-line react/no-danger
+            <div dangerouslySetInnerHTML={{ __html: breadcrumbsHtml }} />
+          )}
+
+          <WorkShowHeader
+            title={title}
+            creators={creators}
+            catalogPath={catalogPath}
+            affiliation={affiliation}
+            descriptions={descriptions}
+            abstracts={abstracts}
+          />
+
+          <DeepSearch {...deepSearch} currentFileId={currentFileId} onViewResult={onViewSearchResult} />
+
+          <WorkShowMetadata metadata={panelMetadata} catalogPath={catalogPath} />
+
+          <section className={`${styles.sidebarSection} ${styles.filePanel}`}>
+            <Suspense fallback={<p>Loading files...</p>}>
+              {filePanelEnabled ? (
+                <CollapsibleSection title="Files">
+                  <FilePanelTabs
+                    originalMembers={originalMembers}
+                    serviceMembers={serviceMembers}
+                    canViewServiceFiles={canViewServiceFiles}
+                    onViewMember={hasViewerActionMembers ? onViewMember : undefined}
+                    onViewReadingMode={readingModePdf?.fileUrl ? onViewReadingMode : undefined}
+                  />
+                </CollapsibleSection>
+              ) : (
+                <p>File lists are loading in the background.</p>
+              )}
+            </Suspense>
+          </section>
+        </ToolsPanel>
+
         <section className={styles.viewerColumn} aria-label="File viewer">
           {viewerEnabled ? (
             <ViewerSection
@@ -372,30 +406,6 @@ const WorkShow = ({
             </div>
           )}
         </section>
-
-        <aside id="work-show-tools" className={styles.sidebar} aria-label="Work tools" hidden={!sidebarOpen}>
-          <DeepSearch {...deepSearch} currentFileId={currentFileId} onViewResult={onViewSearchResult} />
-
-          <WorkShowMetadata metadata={panelMetadata} catalogPath={catalogPath} />
-
-          <section className={`${styles.sidebarSection} ${styles.filePanel}`}>
-            <Suspense fallback={<p>Loading files...</p>}>
-              {filePanelEnabled ? (
-                <CollapsibleSection title="Files">
-                  <FilePanelTabs
-                    originalMembers={originalMembers}
-                    serviceMembers={serviceMembers}
-                    canViewServiceFiles={canViewServiceFiles}
-                    onViewMember={hasViewerActionMembers ? onViewMember : undefined}
-                    onViewReadingMode={readingModePdf?.fileUrl ? onViewReadingMode : undefined}
-                  />
-                </CollapsibleSection>
-              ) : (
-                <p>File lists are loading in the background.</p>
-              )}
-            </Suspense>
-          </section>
-        </aside>
       </div>
     </div>
   );
@@ -414,6 +424,8 @@ WorkShow.propTypes = {
   originalMembers:    PropTypes.arrayOf(PropTypes.object).isRequired,
   serviceMembers:      PropTypes.arrayOf(PropTypes.object).isRequired,
   canViewServiceFiles: PropTypes.bool.isRequired,
+  breadcrumbsHtml: PropTypes.string,
+  footerHtml: PropTypes.string,
   readingModePdf: PropTypes.shape({
     fileUrl: PropTypes.string,
     hocrUrl: PropTypes.string,
