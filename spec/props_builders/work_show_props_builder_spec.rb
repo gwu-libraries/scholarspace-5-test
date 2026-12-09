@@ -79,6 +79,8 @@ RSpec.describe WorkShowPropsBuilder do
       'view_context',
       can?: false,
       current_user: user,
+      repository_catalog_path: '/scholarspace/catalog',
+      blacklight_config: Scholarspace::CatalogController.blacklight_config,
       pdf_viewer_file_id_for_work: nil,
       preferred_download_url_for_member: nil,
       hocr_download_url_for_work: nil
@@ -94,6 +96,7 @@ RSpec.describe WorkShowPropsBuilder do
   it 'emits separate original and admin-visible service members for the file panel' do
     props = described_class.new(presenter: presenter, view_context: view_context).build
 
+    expect(props[:catalogPath]).to eq('/scholarspace/catalog')
     expect(props[:canViewServiceFiles]).to eq(true)
     expect(props[:originalMembers].pluck(:id)).to eq(['original-file-set'])
     expect(props[:serviceMembers].pluck(:id)).to match_array(['service-file-set', 'representative-thumbnail-file-set'])
@@ -215,11 +218,11 @@ RSpec.describe WorkShowPropsBuilder do
     metadata = described_class.new(presenter: presenter, view_context: view_context).build[:metadata]
 
     expect(metadata).to include(
-      { name: 'gw_affiliation_tesim', label: 'Gw affiliation', values: ['GW Libraries'] },
+      { name: 'gw_affiliation_tesim', label: 'GW Affiliation', values: ['GW Libraries'] },
       { name: 'degree_tesim', label: 'Degree', values: ['M.P.S.'] },
       { name: 'advisor_tesim', label: 'Advisor', values: ['Advisor Name'] },
-      { name: 'committee_member_tesim', label: 'Committee member', values: ['Committee Member'] },
-      { name: 'doi_tesim', label: 'Doi', values: ['10.1234/example'] }
+      { name: 'committee_member_tesim', label: 'Committee Member', values: ['Committee Member'] },
+      { name: 'doi_tesim', label: 'DOI', values: ['10.1234/example'] }
     )
   end
 end
