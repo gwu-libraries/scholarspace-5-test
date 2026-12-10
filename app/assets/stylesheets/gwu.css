@@ -665,7 +665,7 @@ nav#masthead {
 
     &:not(.browse-card.browse-card-small) {
       flex-direction: column;
-      flex: 1 1 min(22rem, 100%);
+      flex: 1 1 Min(22rem, 100%);
 
       .browse-card-desc {
         display: flex;
@@ -706,7 +706,7 @@ nav#masthead {
   .browse-card-wrap {
     display: flex;
     flex-direction: column;
-    flex: 1 1 min(22rem, 100%);
+    flex: 1 1 Min(22rem, 100%);
     gap: 0.5rem;
     max-width: 100%;
     min-width: 0;
@@ -716,7 +716,7 @@ nav#masthead {
       display: flex;
       align-items: center;
       min-height: 6rem;
-      min-width: min(26rem, 100%);
+      min-width: Min(26rem, 100%);
 
       &:first-child {
         .browse-card-title {
@@ -945,7 +945,7 @@ aside footer.site-footer {
     }
 
     .footer-right {
-      max-width: min(27rem, 100%);
+      max-width: Min(27rem, 100%);
     }
 
     .footer-list {
