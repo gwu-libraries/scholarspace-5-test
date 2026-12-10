@@ -77,6 +77,7 @@
 }
 
 .fileTable {
+  min-width: 35rem;
   margin-bottom: 12px;
   border-collapse: collapse;
   table-layout: fixed;

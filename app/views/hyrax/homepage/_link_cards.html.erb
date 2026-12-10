@@ -1,5 +1,17 @@
 <section class="homepage-browse-cards">
   <div class="homepage-browse-cards-grid">
+    <% if local_assigns[:cards] %>
+      <% cards.each do |label, url, branded| %>
+        <%= link_to url, class: ["browse-card", ("browse-card-branded" if branded)] do %>
+          <% if branded %>
+            <div class="hero-branding-img">
+              <%= image_tag 'gw_monogram_2c_rev.png', alt: '' %>
+            </div>
+          <% end %>
+          <h2 class="browse-card-title"><%= label %></h2>
+        <% end %>
+      <% end %>
+    <% else %>
     <%= link_to repository_catalog_path(f: { resource_type_sim: ['Article'] }), class: "browse-card" do %>
       <h2 class="browse-card-title">Articles</h2>
       <div class="browse-card-desc">
@@ -32,6 +44,7 @@
         <h2 class="browse-card-title">Support for Open Access</h2>
       <% end %>
     </div>
+    <% end %>
   </div>
 </section>
 

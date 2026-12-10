@@ -7,7 +7,13 @@
       <% end %>
       <div id="app-name">
         <span id="header-app-name"><%= link_to repository_site_name, repository_home_path %></span>
-        <span id="header-subtitle"><%= t('hyrax.footer.service_html') %></span>
+        <span id="header-subtitle">
+          <% if repository_site == :digitalstacks %>
+            <%= t('hyrax.footer.service_html') %>
+          <% else %>
+            <%= t('hyrax.footer.service_scholarspace_html', default: :'hyrax.footer.service_html') %>
+          <% end %>
+        </span>
       </div>
     </div>
     <% if show_search %>

@@ -1,0 +1,13 @@
+<%= form_for presenter, url: url, method: :get, html: { id: 'search-form-collection', class: 'search-form collection-search-form', role: 'search' } do |f| %>
+  <label for="collection_search" class="sr-only"><%= t('hyrax.collections.search_form.label', title: presenter.to_s) %></label>
+  <div class="input-group">
+    <%= text_field_tag :cq, params[:cq], class: "collection-query form-control", placeholder: t('hyrax.collections.search_form.placeholder'), id: "collection_search" %>
+    <div class="input-group-append">
+      <button type="submit" class="btn btn-primary" id="collection_submit">
+        <%= t('hyrax.search.button.html') %>
+      </button>
+    </div>
+  </div>
+  <%= hidden_field_tag :sort, params[:sort], id: 'collection_sort' %>
+  <%= render Blacklight::HiddenSearchStateComponent.new(params: search_state.params_for_search.except(:cq, :sort, :qt, :page)) %>
+<% end %>

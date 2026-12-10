@@ -2,7 +2,7 @@
 // same behavior as library website except this attaches every turbolinks/turbo navigation (fresh DOM node each time)
 
 function updateStickyHeader() {
-  const header = document.querySelector('header.top-header');
+  const header = document.querySelector('body:not(.dashboard) header.top-header');
   if (!header) return;
 
   if (window.scrollY <= 0) {

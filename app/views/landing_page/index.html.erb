@@ -1,22 +1,29 @@
+<% provide :page_title, 'Repository.GWU.edu' %>
 <!DOCTYPE html>
-<head>
-  <meta charset="utf-8">
-  <title>Repository.GWU.edu</title>
-  <%= javascript_pack_tag "landing-page-bundler" %>
-  <%= stylesheet_pack_tag "landing-page-bundler" %>
-</head>
-<body>
-<h1>Library Repositories :3</h1>
+<html lang="<%= I18n.locale.to_s %>">
+  <head>
+    <%= render partial: 'layouts/head_tag_content' %>
+    <%= javascript_pack_tag "landing-page-bundler" %>
+    <%= stylesheet_pack_tag "landing-page-bundler" %>
+  </head>
 
-<p>
-  This is the landing page where we will put the cards to redirect to other other specific repositories!
-</p>
-
-<ul>
-  <li><%= link_to 'ScholarSpace', scholarspace_path %></li>
-  <li><%= link_to 'DigitalStacks', digitalstacks_path %></li>
-  <li><a href="https://hsrc.himmelfarb.gwu.edu/">Himmelfarb</a></li>
-  <li><a href="https://scholarship.law.gwu.edu/">Burns</a></li>
-  <li><a href="https://libguides.gwu.edu/datasetsdatabases">Data Repositories Information</a></li>
-</ul>
-</body>
+  <body class="scholarspace-homepage landing-page">
+    <div id="content-wrapper" class="container" role="main">
+      <div class="homepage-wrapper">
+        <%= render 'hyrax/homepage/hero',
+                   title: 'Library Repositories :3',
+                   subtitle: nil,
+                   intro_text: 'This is the landing page where we will put the cards to redirect to other other specific repositories!',
+                   show_search: false %>
+        <%= render 'hyrax/homepage/link_cards',
+                   cards: [
+                     ['ScholarSpace', scholarspace_path, true],
+                     ['DigitalStacks', digitalstacks_path, true],
+                     ['Himmelfarb', 'https://hsrc.himmelfarb.gwu.edu/'],
+                     ['Burns', 'https://scholarship.law.gwu.edu/'],
+                     ['Data Repositories Information', 'https://libguides.gwu.edu/datasetsdatabases']
+                   ] %>
+      </div>
+    </div>
+  </body>
+</html>
