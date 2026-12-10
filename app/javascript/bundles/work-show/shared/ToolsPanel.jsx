@@ -19,7 +19,7 @@ const ToolsPanel = ({ open, onToggle, footer = null, children }) => (
       title={open ? 'Hide search and information' : 'Show search and metadata'}
       onClick={onToggle}
     >
-      {open ? '<--' : '-->'}
+      <span className={`fa ${open ? 'fa-chevron-left' : 'fa-chevron-right'}`} aria-hidden="true" />
     </button>
   </div>
 );

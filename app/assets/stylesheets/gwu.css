@@ -1673,7 +1673,7 @@ body.catalog > #content-wrapper,
 #content-wrapper:has(> .hyc-container),
 #content-wrapper:has([data-category="file-set"]) {
   width: 100%;
-  max-width: 90rem;
+  max-width: 160rem;
   margin-inline: auto;
   overflow-wrap: break-word;
 

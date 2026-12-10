@@ -102,3 +102,11 @@
     justify-content: center;
   }
 }
+
+.tab :global(.fa) {
+  color: var(--gw-blue);
+}
+
+.tab:hover :global(.fa) {
+  color: var(--gw-brown);
+}

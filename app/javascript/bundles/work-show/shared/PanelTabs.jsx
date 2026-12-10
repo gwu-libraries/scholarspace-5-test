@@ -21,7 +21,7 @@ const PanelTabs = ({ label, tabs, initialTabId = undefined }) => {
 
   return (
     <div>
-      <div className={styles.tabList} role="tablist" aria-label={label}>
+      <div className={`nav nav-tabs ${styles.tabList}`} role="tablist" aria-label={label}>
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -32,7 +32,7 @@ const PanelTabs = ({ label, tabs, initialTabId = undefined }) => {
             aria-controls={`work-show-tabpanel-${tab.id}`}
             aria-selected={tab.id === activeId}
             tabIndex={tab.id === activeId ? 0 : -1}
-            className={styles.tab}
+            className={`nav-link ${styles.tab} ${tab.id === activeId ? 'active' : ''}`}
             onClick={() => setActiveId(tab.id)}
             onKeyDown={onKeyDown}
           >

@@ -1,21 +1,12 @@
-.tabList {
-  display: flex;
+.tabList:global(.nav-tabs) {
   border-bottom: 1px solid var(--gw-blue);
 }
 
 .tab {
-  flex: 1 1 0;
-  color: var(--gw-blue);
-  background: var(--gw-white);
-  border: 1px solid var(--gw-blue);
-  border-bottom: 0;
-}
-
-.tab + .tab {
-  border-left: 0;
+  font-weight: inherit;
+  color: var(--potomac);
 }
 
 .tab[aria-selected='true'] {
-  color: var(--gw-white);
-  background: var(--gw-blue);
+  color: #495057;
 }
