@@ -11,17 +11,25 @@
     <div id="content-wrapper" class="container" role="main">
       <div class="homepage-wrapper">
         <%= render 'hyrax/homepage/hero',
-                   title: 'Library Repositories :3',
+                   title: 'repository.gwu.edu',
                    subtitle: nil,
                    intro_text: 'This is the landing page where we will put the cards to redirect to other other specific repositories!',
                    show_search: false %>
         <%= render 'hyrax/homepage/link_cards',
                    cards: [
-                     ['ScholarSpace', scholarspace_path, true],
-                     ['DigitalStacks', digitalstacks_path, true],
-                     ['Himmelfarb', 'https://hsrc.himmelfarb.gwu.edu/'],
-                     ['Burns', 'https://scholarship.law.gwu.edu/'],
-                     ['Data Repositories Information', 'https://libguides.gwu.edu/datasetsdatabases']
+                     { title: 'ScholarSpace', url: scholarspace_path, branded: true,
+                       description: 'Placeholder description of ScholarSpace and what visitors will find there.' },
+                     { title: 'DigitalStacks', url: digitalstacks_path, branded: true,
+                       description: 'Placeholder description of DigitalStacks and what visitors will find there.' },
+                     { title: 'Himmelfarb', url: 'https://hsrc.himmelfarb.gwu.edu/',
+                       subtitle: 'Placeholder subtitle',
+                       description: 'Placeholder description of the Himmelfarb repository and what visitors will find there.' },
+                     { title: 'Burns Law Library', url: 'https://scholarship.law.gwu.edu/',
+                       subtitle: 'Placeholder subtitle',
+                       description: 'Placeholder description of the Burns Law Library repository and what visitors will find there.' },
+                     { title: 'Data Repositories Information', url: 'https://libguides.gwu.edu/datasetsdatabases',
+                       subtitle: 'Placeholder subtitle',
+                       description: 'Placeholder description of the data repository information and what visitors will find there.' }
                    ] %>
       </div>
     </div>

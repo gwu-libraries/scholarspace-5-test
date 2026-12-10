@@ -10,3 +10,7 @@
 .tab[aria-selected='true'] {
   color: #495057;
 }
+
+.tab:not([aria-selected='true']):hover {
+  color: var(--gw-brown);
+}

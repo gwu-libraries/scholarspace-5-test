@@ -698,7 +698,7 @@ nav#masthead {
     .browse-card-title {
       color: var(--gw-white);
       font-size: 1.8rem;
-      font-weight: 300;
+      font-weight: 400;
     }
   }
   
@@ -1486,10 +1486,21 @@ body.dashboard .sidebar {
   width: 100%;
 }
 
-.landing-page .homepage-browse-cards .homepage-browse-cards-grid > .browse-card.browse-card-branded {
-  flex-direction: row;
-  align-items: center;
+.landing-page .homepage-browse-cards .homepage-browse-cards-grid > .browse-card {
+  align-items: flex-start;
   justify-content: flex-start;
+
+  .browse-card-subtitle {
+    color: var(--gw-white);
+    font-family: var(--gw-font-heading);
+    font-size: 1.2rem;
+    font-weight: 300;
+  }
+}
+
+.landing-page .browse-card-branded .browse-card-heading {
+  display: flex;
+  align-items: center;
   gap: 1rem;
 
   .hero-branding-img {
@@ -1686,4 +1697,20 @@ body.catalog > #content-wrapper,
   video {
     max-width: 100%;
   }
+}
+
+.landing-page .homepage-hero .homepage-hero-content .homepage-hero-title {
+  font-style: italic;
+}
+
+@media (max-width: 40rem) {
+  .landing-page .homepage-hero .homepage-hero-content .homepage-hero-title {
+    font-size: 2rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+body.scholarspace-homepage:not(.landing-page) .homepage-browse-cards .browse-card:not(.browse-card-small) {
+  min-height: 12rem;
+  padding-block: 0.5rem;
 }

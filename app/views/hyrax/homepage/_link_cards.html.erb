@@ -1,14 +1,26 @@
 <section class="homepage-browse-cards">
   <div class="homepage-browse-cards-grid">
     <% if local_assigns[:cards] %>
-      <% cards.each do |label, url, branded| %>
-        <%= link_to url, class: ["browse-card", ("browse-card-branded" if branded)] do %>
-          <% if branded %>
-            <div class="hero-branding-img">
-              <%= image_tag 'gw_monogram_2c_rev.png', alt: '' %>
+      <% cards.each do |card| %>
+        <%= link_to card[:url], class: ["browse-card", ("browse-card-branded" if card[:branded])] do %>
+          <% if card[:branded] %>
+            <div class="browse-card-heading">
+              <div class="hero-branding-img">
+                <%= image_tag 'gw_monogram_2c_rev.png', alt: '' %>
+              </div>
+              <h2 class="browse-card-title"><%= card[:title] %></h2>
+            </div>
+          <% else %>
+            <h2 class="browse-card-title"><%= card[:title] %></h2>
+          <% end %>
+          <% if card[:subtitle] %>
+            <h3 class="browse-card-subtitle"><%= card[:subtitle] %></h3>
+          <% end %>
+          <% if card[:description] %>
+            <div class="browse-card-desc">
+              <p class="browse-card-text"><%= card[:description] %></p>
             </div>
           <% end %>
-          <h2 class="browse-card-title"><%= label %></h2>
         <% end %>
       <% end %>
     <% else %>
