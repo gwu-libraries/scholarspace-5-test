@@ -1,0 +1,17 @@
+<%= form_tag main_app.search_scholarspace_catalog_path, method: :get, class: 'search-form', id: 'search-form-header', role: 'search' do %>
+  <% if controller.is_a?(Hydra::Catalog) %>
+    <%= render Blacklight::HiddenSearchStateComponent.new(params: search_state.params_for_search.except(:q, :search_field, :qt, :page, :utf8)) %>
+  <% end %>
+  <%= hidden_field_tag :search_field, 'all_fields' %>
+  <div class="form-group row">
+    <%= label_tag 'search-field-header', 'Search ScholarSpace', class: 'col-sm-4 mb-0' %>
+    <div class="input-group col-sm-8">
+      <%= search_field_tag :q, params[:q], id: 'search-field-header', class: 'q form-control' %>
+      <div class="input-group-append">
+        <button type="submit" class="btn btn-primary" id="search-submit-header">
+          <%= t('hyrax.search.button.html') %>
+        </button>
+      </div>
+    </div>
+  </div>
+<% end %>

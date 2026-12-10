@@ -44,6 +44,7 @@ class WorkShowPropsBuilder
     {
       id: presenter.id.to_s,
       title: presenter.title.to_a.first.to_s,
+      catalogPath: view_context.repository_catalog_path,
       metadata: metadata_payload,
       viewer: viewer_payload,
       readingModePdf: reading_mode_pdf_payload,
@@ -66,20 +67,17 @@ class WorkShowPropsBuilder
   end
 
   def metadata_payload
-    show_fields = I18n.t('blacklight.search.fields.show', default: {}).keys.map(&:to_s)
-    fields = (show_fields + %w[
-      description_tesim abstract_tesim creator_tesim gw_affiliation_tesim doi_tesim
-      bulkrax_identifier_tesim degree_tesim advisor_tesim committee_member_tesim
-    ]).uniq - %w[title_tesim]
+    fields = view_context.blacklight_config.show_fields.values.reject { |field| field.field == 'title_tesim' }
     document = presenter.respond_to?(:solr_document) ? presenter.solr_document : {}
 
-    fields.filter_map do |field|
+    fields.filter_map do |config|
+      field = config.field
       values = metadata_values(document, field)
       next if values.empty?
 
       {
         name: field,
-        label: I18n.t("blacklight.search.fields.show.#{field}", default: field.delete_suffix('_tesim').delete_suffix('_dtsi').humanize),
+        label: config.display_label(:show),
         values: values
       }
     end

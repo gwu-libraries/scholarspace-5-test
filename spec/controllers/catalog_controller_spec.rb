@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe CatalogController, type: :controller do
+RSpec.describe Scholarspace::CatalogController, type: :controller do
   describe 'creation-year validation' do
     let(:field) { 'year_created_isim' }
 
@@ -13,7 +13,7 @@ RSpec.describe CatalogController, type: :controller do
         range: { field => { begin: '1920', end: '1919' } }
       }
 
-      expect(response).to redirect_to(search_catalog_path(
+      expect(response).to redirect_to(search_scholarspace_catalog_path(
         q: 'history', search_field: 'all_fields', locale: 'en', f: { 'creator_sim' => ['alex'] }
       ))
       expect(flash[:alert]).to eq(I18n.t('catalog.range_validation.reversed'))
@@ -30,7 +30,7 @@ RSpec.describe CatalogController, type: :controller do
       it "rejects invalid year bounds #{bounds.inspect}" do
         get :index, params: { range: { field => bounds } }
 
-        expect(response).to redirect_to(search_catalog_path)
+        expect(response).to redirect_to(search_scholarspace_catalog_path)
         expect(flash[:alert]).to eq(I18n.t('catalog.range_validation.invalid_year'))
       end
     end
@@ -38,7 +38,7 @@ RSpec.describe CatalogController, type: :controller do
     it 'rejects a malformed range parameter' do
       get :index, params: { range: '1920' }
 
-      expect(response).to redirect_to(search_catalog_path)
+      expect(response).to redirect_to(search_scholarspace_catalog_path)
       expect(flash[:alert]).to eq(I18n.t('catalog.range_validation.invalid_year'))
     end
 

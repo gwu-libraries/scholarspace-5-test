@@ -1,7 +1,9 @@
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
-mount Bulkrax::Engine, at: '/'
+  root 'landing_page#index'
+
+  mount Bulkrax::Engine, at: '/'
   concern :iiif_search, BlacklightIiifSearch::Routes.new
   mount Riiif::Engine => 'images', :as => :riiif if Hyrax.config.iiif_image_server?
 
@@ -9,14 +11,25 @@ mount Bulkrax::Engine, at: '/'
   concern :searchable, Blacklight::Routes::Searchable.new
   concern :range_searchable, BlacklightRangeLimit::Routes::RangeSearchable.new
 
-  resource :catalog,
-           only: [:index],
-           as: 'catalog',
-           path: '/catalog',
-           controller: 'catalog' do
-    concerns :searchable
-    concerns :range_searchable
+  namespace :digitalstacks do
+    resource :catalog, only: [:index], controller: 'catalog' do
+      concerns :searchable
+      concerns :range_searchable
+    end
   end
+
+  namespace :scholarspace do
+    resource :catalog, only: [:index], controller: 'catalog' do
+      concerns :searchable
+      concerns :range_searchable
+    end
+  end
+
+  match '/scholarspace/catalog', to: 'scholarspace/catalog#index',
+        via: [:get, :post], as: :search_catalog
+  get '/scholarspace/catalog/opensearch', to: 'scholarspace/catalog#opensearch',
+      as: :opensearch_catalog
+
   devise_for :users, controllers: { omniauth_callbacks: 'users/omniauth_callbacks',
                                       sessions: 'users/sessions' }
   mount Hydra::RoleManagement::Engine => '/'
@@ -27,7 +40,8 @@ mount Bulkrax::Engine, at: '/'
   get '/concern/:work_type/:id/deep_search', to: 'deep_search#deep_search'
   get '/up', to: proc { [200, { 'Content-Type' => 'text/plain' }, ['ok']] }
   mount Hyrax::Engine, at: '/'
-  root 'hyrax/homepage#index'
+  get '/scholarspace', to: 'scholarspace/homepage#index'
+  get '/digitalstacks', to: 'digitalstacks/homepage#index'
   curation_concerns_basic_routes
   concern :exportable, Blacklight::Routes::Exportable.new
   get '/archival_document/:id', to: redirect('concern/archival_documents/%{id}')
