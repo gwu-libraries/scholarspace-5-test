@@ -684,6 +684,7 @@ nav#masthead {
         .browse-card-text {
           padding-inline: 0.4rem;
           color: var(--gw-white);
+          font-size: 0.9rem;
         }
       }
     }
@@ -1488,7 +1489,11 @@ body.dashboard .sidebar {
 
 .landing-page .homepage-browse-cards .homepage-browse-cards-grid > .browse-card {
   align-items: flex-start;
-  justify-content: flex-start;
+  justify-content: center;
+
+  &:not(.browse-card-branded) .browse-card-title {
+    font-size: 1.5rem;
+  }
 
   .browse-card-subtitle {
     color: var(--gw-white);
