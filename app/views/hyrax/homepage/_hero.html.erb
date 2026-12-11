@@ -1,0 +1,24 @@
+<% title = local_assigns.fetch(:title) { repository_site_name } %>
+<% subtitle = local_assigns.fetch(:subtitle) { t("hyrax.homepage.hero.subtitle_#{repository_site}") } %>
+<% intro_text = local_assigns.fetch(:intro_text) { t("hyrax.homepage.hero.intro_text_#{repository_site}") } %>
+<section class="homepage-hero">
+  <div class="homepage-hero-content">
+    <div class="hero-branding">
+      <div class="hero-branding-img">
+        <%= image_tag 'gw_monogram_2c_rev.png', alt: title %>
+      </div>
+      <h1 class="homepage-hero-title"><%= title %></h1>
+      </div>
+      <div class="homepage-hero-description">
+        <% if subtitle %>
+        <h2 class="homepage-subtitle">
+        <%= subtitle %>
+        </h2>
+        <% end %>
+        <p class="homepage-intro-text">
+        <%= intro_text %>
+        </p>
+      </div>
+    <%= render 'hyrax/homepage/hero_search_form' if local_assigns.fetch(:show_search, true) %>
+  </div>
+</section>

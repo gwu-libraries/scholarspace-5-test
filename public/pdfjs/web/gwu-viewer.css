@@ -1,0 +1,11 @@
+/* this needs to be re-added to viewer.html on update.... todo: find any better way of doing this */
+:root {
+  --gw-blue: #033C5A;
+  --toolbar-bg-color: #ffffff;
+  --toolbar-border-color: var(--gw-blue);
+  --toolbar-icon-bg-color: var(--gw-blue);
+  --toolbar-icon-hover-bg-color: var(--gw-blue);
+  --main-color: var(--gw-blue);
+  --body-bg-color: #eeeeee;
+}
+

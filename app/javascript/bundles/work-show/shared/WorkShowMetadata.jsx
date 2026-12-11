@@ -1,6 +1,5 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import CollapsibleSection from './CollapsibleSection';
 import facetUrl from './facetUrl';
 import * as styles from './WorkShowMetadata.module.css';
 
@@ -43,33 +42,40 @@ MetadataValue.propTypes = {
   catalogPath: PropTypes.string.isRequired,
 };
 
-const WorkShowMetadata = ({ metadata = [], catalogPath }) => {
-  if (!metadata.length) return null;
-
-  return (
-    <CollapsibleSection title="Metadata and descriptions">
-      <div className={styles.metadata}>
-        <dl className={styles.list}>
-          {metadata.map((field) => (
-            <React.Fragment key={field.name}>
-              <dt>{field.label}</dt>
-              <dd>
-                {field.values.map((value, index) => (
-                  <div key={`${field.name}-${index}`}>
-                    <MetadataValue fieldName={field.name} value={value} catalogPath={catalogPath} />
-                  </div>
-                ))}
-              </dd>
-            </React.Fragment>
-          ))}
-        </dl>
-      </div>
-    </CollapsibleSection>
-  );
-};
+const WorkShowMetadata = ({ metadata = [], catalogPath, descriptions = [], abstracts = [] }) => (
+  <div className={styles.metadata}>
+    {[['Description', descriptions], ['Abstract', abstracts]].map(([label, values]) => (
+      values.map((value, index) => (
+        <p key={`${label}-${index}`} className={styles.description}>
+          <span className={styles.label}>{label}:</span>{' '}
+          {/* eslint-disable-next-line react/no-danger */}
+          <span dangerouslySetInnerHTML={{ __html: value }} />
+        </p>
+      ))
+    ))}
+    {metadata.length > 0 && (
+      <dl className={styles.list}>
+        {metadata.map((field) => (
+          <React.Fragment key={field.name}>
+            <dt>{field.label}</dt>
+            <dd>
+              {field.values.map((value, index) => (
+                <div key={`${field.name}-${index}`}>
+                  <MetadataValue fieldName={field.name} value={value} catalogPath={catalogPath} />
+                </div>
+              ))}
+            </dd>
+          </React.Fragment>
+        ))}
+      </dl>
+    )}
+  </div>
+);
 
 WorkShowMetadata.propTypes = {
   catalogPath: PropTypes.string.isRequired,
+  descriptions: PropTypes.arrayOf(PropTypes.string),
+  abstracts: PropTypes.arrayOf(PropTypes.string),
   metadata: PropTypes.arrayOf(PropTypes.shape({
     name: PropTypes.string.isRequired,
     label: PropTypes.string.isRequired,

@@ -1,0 +1,16 @@
+.tabList:global(.nav-tabs) {
+  border-bottom: 1px solid var(--gw-blue);
+}
+
+.tab {
+  font-weight: inherit;
+  color: var(--potomac);
+}
+
+.tab[aria-selected='true'] {
+  color: #495057;
+}
+
+.tab:not([aria-selected='true']):hover {
+  color: var(--gw-brown);
+}

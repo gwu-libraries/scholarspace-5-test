@@ -1,0 +1,25 @@
+<% provide :page_header do %>
+  <h1><%= t('hyrax.admin.sidebar.statistics') %></h1>
+<% end %>
+
+<div class="col-12 spaced-rows">
+  <div class="row">
+    <div class="col">
+      <div class="card">
+        <div class="card-body">
+          <%= render "stats_by_date" %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col">
+      <div class="card">
+        <div class="card-body">
+          <%= render "top_data" %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

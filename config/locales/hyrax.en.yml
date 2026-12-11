@@ -46,15 +46,29 @@ en:
           subject_tesim: Subject
           title_tesim: Title
   hyrax:
+    search:
+      browse_everything: "Browse Everything"
+      button:
+        html: "Search"
+      form:
+        q:
+          placeholder: "Enter your search terms here..."
+    homepage:
+      hero:
+        subtitle_scholarspace: "The George Washington University's Institutional Repository"
+        subtitle_digitalstacks: "The George Washington University's Digital Collections"
+        intro_text_scholarspace: "GW ScholarSpace provides free, public access, broad visibility, and  long-term preservation for the research and scholarly works created by  GW's faculty, staff, and students, including electronic theses and  dissertations (ETDs)."
+        intro_text_digitalstacks: "GW DigitalStacks provides access to the digital collections of GW Libraries and Academic Innovation. This includes digital archives and specialized collections materials and other acquired and licensed materials (e-books, datasets, and more)."
     account_name: My Institution Account Id
     directory:
       suffix: "@example.org"
     footer:
       copyright_html: "<strong>Copyright &copy; 2022 Samvera</strong> Licensed under the Apache License, Version 2.0"
-      service_html: A service of <a href="http://library.gwu.edu" class="navbar-link" target="_blank">The George Washington University</a>.
+      service_scholarspace_html: A service of <a href="https://library.gwu.edu" class="navbar-link" target="_blank">GW Libraries & Academic Innovation</a>
+      service_html: A service of <a href="https://library.gwu.edu/digital-collections-and-services">Digital Collections</a> @ <a href="https://library.gwu.edu" class="navbar-link" target="_blank">GW Libraries & Academic Innovation</a>
     institution_name: The George Washington University
     institution_name_full: The George Washington University
-    product_name: Scholarspace
+    product_name: ScholarSpace
     product_twitter_handle: "@SamveraRepo"
     select_type:
       academic_document:

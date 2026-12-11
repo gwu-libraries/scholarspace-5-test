@@ -1,0 +1,3 @@
+<% if @response.total_pages > 1 %>
+  <%= render Blacklight::Response::PaginationComponent.new(response: @response) %>
+<% end %>

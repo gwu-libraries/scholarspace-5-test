@@ -1,3 +1,5 @@
-<p>
-  This is the homepage for scholarspace repository
-</p>
+<% provide :page_title, repository_site_name %>
+<div class="homepage-wrapper">
+  <%= render 'hyrax/homepage/hero' %>
+  <%= render 'hyrax/homepage/link_cards' %>
+</div>

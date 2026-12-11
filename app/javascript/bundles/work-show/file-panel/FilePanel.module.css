@@ -1,6 +1,5 @@
 .groupRoot {
   margin-bottom: 8px;
-  margin-left: 12px;
 }
 
 .groupHeader {
@@ -14,19 +13,15 @@
   padding: 10px 12px;
   font-weight: 600;
   text-align: left;
-  background: #f7f9fb;
-  border: 1px solid #d7dce2;
-  border-radius: 0;
-  color: #212529;
-  box-shadow: none;
+  color: var(--gw-blue);
+  background: var(--gw-white);
+  border: 0;
+  border-bottom: 2px solid var(--gw-buff);
 }
 
-.groupToggle:hover,
-.groupToggle:focus {
-  background: #eef2f5;
-  border-color: #c5cdd5;
-  color: #212529;
-  box-shadow: none;
+.groupArrow {
+  margin-right: 0.5rem;
+  color: var(--potomac);
 }
 
 .groupHeaderActions {
@@ -34,7 +29,7 @@
 }
 
 .groupChildren {
-  padding-left: 16px;
+  margin-top: 0.5rem;
 }
 
 .groupInlineAction {
@@ -82,33 +77,40 @@
 }
 
 .fileTable {
+  min-width: 35rem;
   margin-bottom: 12px;
   border-collapse: collapse;
   table-layout: fixed;
 }
 
-.fileTable thead th,
-.fileTable tbody td {
-  border: 1px solid #d7dce2;
+.fileTable:global(.table) thead th,
+.fileTable:global(.table) tbody td {
+  border: 0;
   vertical-align: middle;
 }
 
-.fileTable thead th {
-  background: #f7f9fb;
+.fileTable:global(.table) thead th {
+  color: var(--gw-blue);
+  background: var(--gw-white);
+  font-family: var(--gw-font-heading);
   font-weight: 600;
 }
 
-.fileTable tbody tr:nth-child(even) {
-  background: #fcfdfe;
+.fileTable tbody {
+  background: var(--gw-white);
+}
+
+.fileTable:global(.table) tbody td {
+  border-bottom: 1px solid var(--gw-blue);
 }
 
 .cellView {
-  width: 90px;
+  width: 4.5rem;
   white-space: nowrap;
 }
 
 .cellThumbnail {
-  width: 70px;
+  width: 6rem;
 }
 
 .cellTitle {
