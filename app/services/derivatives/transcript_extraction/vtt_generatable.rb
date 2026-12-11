@@ -11,7 +11,8 @@ module Derivatives::TranscriptExtraction
 
     def generate_vtt(file_path, output_dir:, title: File.basename(file_path, File.extname(file_path)))
       configure_whisper_cache_dir
-      whisper = Whisper::Context.new(Configuration::DerivativeSettings.transcription_model)
+      model = Rails.env.production? ? '/app/scholarspace/ggml-base.bin' : Configuration::DerivativeSettings.transcription_model
+      whisper = Whisper::Context.new(model)
       vtt = whisper.transcribe(file_path, Whisper::Params.new).to_webvtt
       # Whisper's native UTF-8 output can be tagged as ASCII-8BIT.
       vtt = vtt.dup.force_encoding(Encoding::UTF_8) if vtt.encoding == Encoding::ASCII_8BIT

@@ -118,6 +118,11 @@ COPY --chown=app:app . ./
 
 RUN mkdir -p /app/scholarspace/tmp/derivatives-work-locks
 
+RUN curl --fail --location --retry 3 \
+      https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin \
+      --output /app/scholarspace/ggml-base.bin && \
+    bundle exec ruby -rwhisper -e 'Whisper::Context.new("/app/scholarspace/ggml-base.bin")'
+
 FROM ruby:$RUBY_VERSION-alpine$ALPINE_VERSION AS scholarspace-web-prod
 
 ARG EXTRA_APK_PACKAGES=""
