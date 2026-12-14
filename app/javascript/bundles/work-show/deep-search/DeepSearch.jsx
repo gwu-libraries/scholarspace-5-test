@@ -47,13 +47,14 @@ const DeepSearch = ({ query, imageResults = [], pdfResults = [], avResults = [],
 
   return (
     <section className={styles.deepSearch} aria-labelledby="deep-search-label">
-      <h2 id="deep-search-label" className={styles.heading}>Deep search</h2>
+      <h2 id="deep-search-label" className="sr-only">Search this work</h2>
       <form className={styles.searchForm} onSubmit={handleSubmit}>
         <input
           type="search"
           name="q"
           className={styles.searchInput}
-          placeholder="Deep search"
+          placeholder="Search this work..."
+          aria-label="Search this work"
           value={searchTerm}
           onChange={(event) => setSearchTerm(event.target.value)}
         />

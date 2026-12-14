@@ -1,0 +1,5 @@
+<nav class="hero-links" aria-label="Links">
+  <% links.each do |label, url| %>
+    <%= link_to label, url, class: 'btn btn-primary hero-link-button', target: '_blank', rel: 'noopener' %>
+  <% end %>
+</nav>

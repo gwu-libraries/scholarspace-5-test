@@ -53,6 +53,7 @@ en:
       form:
         q:
           placeholder: "Enter your search terms here..."
+          placeholder_site: "Search all of %{site}..."
     homepage:
       hero:
         subtitle_scholarspace: "The George Washington University's Institutional Repository"
@@ -65,6 +66,7 @@ en:
     footer:
       copyright_html: "<strong>Copyright &copy; 2022 Samvera</strong> Licensed under the Apache License, Version 2.0"
       service_scholarspace_html: A service of <a href="https://library.gwu.edu" class="navbar-link" target="_blank">GW Libraries & Academic Innovation</a>
+      collection_from_html: A collection from <a href="https://library.gwu.edu/digital-collections-and-services">Digital Collections</a> @<br><a href="https://library.gwu.edu" class="navbar-link" target="_blank">GW Libraries & Academic Innovation</a>
       service_html: A service of <a href="https://library.gwu.edu/digital-collections-and-services">Digital Collections</a> @ <a href="https://library.gwu.edu" class="navbar-link" target="_blank">GW Libraries & Academic Innovation</a>
     institution_name: The George Washington University
     institution_name_full: The George Washington University
