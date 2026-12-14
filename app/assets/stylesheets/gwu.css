@@ -852,6 +852,16 @@ nav#masthead {
     height: auto;
   }
 
+  .footer-logo-etc {
+    width: 16rem;
+    height: auto;
+  }
+
+  .footer-logo-etc-2 {
+    width: 14rem;
+    height: auto;
+  }
+
   .footer-content {
     display: flex;
     align-items: center;
@@ -1826,7 +1836,7 @@ body.isisfiles-homepage #masthead > #logo-title #app-name {
   }
 }
 
-@media (max-width: 65rem) {
+@media (max-width: 77rem) {
   .site-footer:has(.footer-left > img + img) {
     padding-block: 1.5rem;
 
@@ -1853,7 +1863,6 @@ body.isisfiles-homepage #masthead > #logo-title #app-name {
 }
 
 body.isisfiles-homepage .homepage-hero .homepage-hero-title {
-  padding-left: 0;
   border-left: none;
   max-width: 13.5rem;
   line-height: 0.8;
@@ -1869,4 +1878,20 @@ body.isisfiles-homepage .homepage-hero .homepage-hero-title {
 
 body.isisfiles-homepage .hero-branding {
   justify-content: center;
+}
+
+body.isisfiles-homepage .homepage-hero {
+  background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.55)), url('isisfiles.jpg');
+}
+
+body.isisfiles-homepage .homepage-hero .homepage-hero-content .homepage-hero-title,
+body.isisfiles-homepage .homepage-hero .homepage-hero-content .homepage-subtitle,
+body.isisfiles-homepage .homepage-hero .homepage-hero-content .hero-context p {
+  text-shadow: 0 1px 2px #000, 0 0 6px #000, 0 0 12px rgba(0, 0, 0, 0.8);
+}
+
+@media (max-width: 767px) {
+  body.isisfiles-homepage .site-footer .footer-left {
+    flex-direction: column;
+  }
 }
