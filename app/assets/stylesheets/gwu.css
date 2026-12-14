@@ -1447,6 +1447,7 @@ form.new_user .field .input-group:not(.has-validation) > input[type="password"]:
 body.dashboard #content-wrapper {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  overflow-y: clip;
 
   > .sidebar,
   > .main-content {
