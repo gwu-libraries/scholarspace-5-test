@@ -1,0 +1,20 @@
+<section class="homepage-hero">
+  <div class="homepage-hero-content">
+    <div class="hero-info">
+      <div class="hero-logo">
+        <div class="hero-branding">
+          <h1 class="homepage-hero-title">The ISIS Files</h1>
+        </div>
+      </div>
+      <div class="hero-content homepage-hero-description">
+        <h2 class="homepage-subtitle">The George Washington University Program on Extremism and Libraries & Academic Innovation</h2>
+        <%= render 'hyrax/homepage/hero_links', links: links %>
+      </div>
+    </div>
+    <div class="hero-context homepage-hero-description">
+      <% paragraphs.each do |paragraph| %>
+        <p><%= paragraph %></p>
+      <% end %>
+    </div>
+  </div>
+</section>

@@ -19,6 +19,10 @@
         <%= intro_text %>
         </p>
       </div>
-    <%= render 'hyrax/homepage/hero_search_form' if local_assigns.fetch(:show_search, true) %>
+    <% if local_assigns[:links] %>
+      <%= render 'hyrax/homepage/hero_links', links: links %>
+    <% elsif local_assigns.fetch(:show_search, true) %>
+      <%= render 'hyrax/homepage/hero_search_form' %>
+    <% end %>
   </div>
 </section>

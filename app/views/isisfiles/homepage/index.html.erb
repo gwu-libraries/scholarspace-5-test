@@ -1,0 +1,22 @@
+<% provide :page_title, 'The ISIS Files' %>
+<% links = [
+  ['Education', 'https://scholarspace.library.gwu.edu/collections/2b88qd26x'],
+  ['Judiciary', 'https://scholarspace.library.gwu.edu/collections/70795848w'],
+  ['Hisba', 'https://scholarspace.library.gwu.edu/collections/2227mq676'],
+  ['Ideology', 'https://scholarspace.library.gwu.edu/collections/2v23vv33f'],
+  ['All Themes', 'https://scholarspace.library.gwu.edu/catalog?f[gw_affiliation_sim][]=GW+Program+on+Extremism&locale=en&q=ISIS+Files&search_field=all_fields'],
+  ['Glossary of Terms', 'https://library.gwu.edu/terminology-gw-isis-files-project'],
+  ['About the ISIS Files', 'https://library.gwu.edu/isis-files-project-overview']
+] %>
+<% paragraphs = [
+  'In 2018, The New York Times and the George Washington University announced a strategic partnership to digitize, translate, analyze, and publish over 15,000 pages of internal documents produced by ISIS, obtained by Times investigative journalist Rukmini Callimachi and her Iraqi colleagues during embeds with the Iraqi army.',
+  'With support from the Andrew W. Mellon Foundation and other funders, GW’s Program on Extremism and Libraries and Academic Innovation have undertaken extensive work to analyze, preserve and present the information contained in The ISIS Files in an accurate, accessible, ethical, secure, and impartial manner. This work has taken place through scores of interviews with prospective researchers and users, and through a series of public events. As part of the project, GW hosted research fellow Omar Mohammed, also known as the “Mosul Eye,” for a campus visit in January 2020, to discuss Mosul After ISIS.',
+  'Since launching the ISIS Files website in June 2020, GW has hosted a series of scholarly conversations based on reviews of the documents. Additional collections of primary source materials upon which the analysis is based continue to be reviewed and uploaded.'
+] %>
+<% content_for :footer_extra_logos do %>
+  <%= image_tag 'programonextremism.png', alt: 'GWU Program on Extremism', class: 'footer-logo-etc' %>
+  <%= image_tag 'New-York-Times-Logo-PNG.png', alt: 'The New York Times', class: 'footer-logo-etc-2' %>
+<% end %>
+<div class="homepage-wrapper">
+  <%= render 'isisfiles/homepage/hero', links: links, paragraphs: paragraphs %>
+</div>

@@ -212,7 +212,8 @@ body {
   min-height: 100vh;
   margin-bottom: 0;
   &.scholarspace-homepage > #content-wrapper,
-  &.digitalstacks-homepage > #content-wrapper {
+  &.digitalstacks-homepage > #content-wrapper,
+  &.isisfiles-homepage > #content-wrapper {
     max-width: 100%;
     padding-inline: 0;
   }
@@ -563,6 +564,7 @@ nav#masthead {
       }
 
       p {
+        margin-bottom: 0.5rem;
         color: var(--gw-white);
       }
     }
@@ -665,7 +667,7 @@ nav#masthead {
 
     &:not(.browse-card.browse-card-small) {
       flex-direction: column;
-      flex: 1 1 Min(22rem, 100%);
+      flex: 1 1 Min(17rem, 100%);
 
       .browse-card-desc {
         display: flex;
@@ -706,7 +708,7 @@ nav#masthead {
   .browse-card-wrap {
     display: flex;
     flex-direction: column;
-    flex: 1 1 Min(22rem, 100%);
+    flex: 1 1 Min(17rem, 100%);
     gap: 0.5rem;
     max-width: 100%;
     min-width: 0;
@@ -716,7 +718,11 @@ nav#masthead {
       display: flex;
       align-items: center;
       min-height: 6rem;
-      min-width: Min(26rem, 100%);
+      min-width: Min(17rem, 100%);
+
+      .browse-card-title {
+        text-align: center;
+      }
 
       &:first-child {
         .browse-card-title {
@@ -820,7 +826,8 @@ nav#masthead {
   align-items: center;
   flex-direction: row;
   position: static;
-  height: 9rem;
+  height: auto;
+  min-height: 9rem;
   flex-shrink: 0;
   width: 100%;
   margin-top: 0;
@@ -845,6 +852,16 @@ nav#masthead {
     height: auto;
   }
 
+  .footer-logo-etc {
+    width: 16rem;
+    height: auto;
+  }
+
+  .footer-logo-etc-2 {
+    width: 14rem;
+    height: auto;
+  }
+
   .footer-content {
     display: flex;
     align-items: center;
@@ -862,6 +879,8 @@ nav#masthead {
   .footer-left {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
   }
 
   .footer-right {
@@ -1342,10 +1361,6 @@ body.dashboard #masthead > #logo-title {
   }
 }
 
-#search-form-header .input-group-append > .dropdown-toggle {
-  margin-right: 0.5rem;
-}
-
 @media (min-width: 75rem) {
   #sortAndPerPage {
     align-items: center;
@@ -1451,6 +1466,7 @@ form.new_user .field .input-group:not(.has-validation) > input[type="password"]:
 body.dashboard #content-wrapper {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  overflow-y: clip;
 
   > .sidebar,
   > .main-content {
@@ -1718,4 +1734,164 @@ body.catalog > #content-wrapper,
 body.scholarspace-homepage:not(.landing-page) .homepage-browse-cards .browse-card:not(.browse-card-small) {
   min-height: 12rem;
   padding-block: 0.5rem;
+}
+
+.hero-links {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1rem;
+  width: 100%;
+
+  .hero-link-button {
+    padding-block: 1.3rem;
+    grid-column: span 3;
+    font-family: var(--gw-font-heading);
+    text-shadow: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--gw-white);
+    background-color: var(--gw-blue);
+
+    &:hover,
+    &:focus {
+      text-shadow: none;
+    }
+
+    &:nth-child(n + 5) {
+      grid-column: span 4;
+    }
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .hero-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    .hero-link-button {
+      grid-column: auto;
+    }
+
+    .hero-link-button:nth-child(n + 5) {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+@media (max-width: 29.99rem) {
+  .hero-links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+body.isisfiles-homepage #masthead > #logo-title {
+  border-right: none;
+}
+
+body.isisfiles-homepage #masthead > #logo-title #app-name {
+  max-width: 20rem;
+}
+
+.homepage-hero .homepage-hero-content {
+  width: 100%;
+
+  .hero-info {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    width: 100%;
+
+    .hero-logo .hero-branding {
+      width: auto;
+    }
+
+    .hero-content {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+  }
+
+  .hero-context {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .homepage-hero .homepage-hero-content .hero-info {
+    flex-direction: row;
+    align-items: center;
+    gap: 2rem;
+
+    .hero-logo {
+      flex: 0 0 auto;
+    }
+  }
+}
+
+@media (max-width: 77rem) {
+  .site-footer:has(.footer-left > img + img) {
+    padding-block: 1.5rem;
+
+    .footer-content {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .footer-left {
+      justify-content: center;
+    }
+
+    .footer-right {
+      align-items: center;
+    }
+
+    .footer-list > ul {
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 0;
+    }
+  }
+}
+
+body.isisfiles-homepage .homepage-hero .homepage-hero-title {
+  border-left: none;
+  max-width: 13.5rem;
+  line-height: 0.8;
+  font-weight: 600;
+  font-size: 5.5rem;
+  text-transform: uppercase;
+  -webkit-transform: scale(1.12,1);
+  -moz-transform: scale(1.12,1);
+  -ms-transform: scale(1.12,1);
+  -o-transform: scale(1.12,1);
+  transform: scale(1.12,1);
+}
+
+body.isisfiles-homepage .hero-branding {
+  justify-content: center;
+}
+
+body.isisfiles-homepage .homepage-hero {
+  background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.55)), url('isisfiles.jpg');
+}
+
+body.isisfiles-homepage .homepage-hero .homepage-hero-content .homepage-hero-title,
+body.isisfiles-homepage .homepage-hero .homepage-hero-content .homepage-subtitle,
+body.isisfiles-homepage .homepage-hero .homepage-hero-content .hero-context p {
+  text-shadow: 0 1px 2px #000, 0 0 6px #000, 0 0 12px rgba(0, 0, 0, 0.8);
+}
+
+@media (max-width: 767px) {
+  body.isisfiles-homepage .site-footer .footer-left {
+    flex-direction: column;
+  }
 }
