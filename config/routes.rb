@@ -33,7 +33,9 @@ Rails.application.routes.draw do
   devise_for :users, controllers: { omniauth_callbacks: 'users/omniauth_callbacks',
                                       sessions: 'users/sessions' }
   mount Hydra::RoleManagement::Engine => '/'
-  mount Sidekiq::Web => '/sidekiq'
+  authenticate :user, ->(user) { user.admin? } do
+    mount Sidekiq::Web => '/sidekiq'
+  end
   mount Qa::Engine => '/authorities'
   mount BlacklightDynamicSitemap::Engine => '/'
   resources :welcome, only: 'index'
