@@ -1,0 +1,9 @@
+en:
+  activemodel:
+    attributes:
+      isisfiles_artifact:
+        title_romanized: "Title (Romanized)"
+        contributor_romanized: "Contributors (Romanized)"
+        corporate_contributor: "Corporate Contributor"
+        corporate_contributor_romanized: "Corporate Contributor (Romanized)"
+        date_created_islamic: "Date, Hijri"
