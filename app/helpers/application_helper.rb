@@ -2,7 +2,11 @@ module ApplicationHelper
   def repository_site_name
     return application_name unless repository_site
 
-    { digitalstacks: 'DigitalStacks', scholarspace: 'ScholarSpace' }.fetch(repository_site)
+    {
+      digitalstacks: 'DigitalStacks',
+      scholarspace: 'ScholarSpace',
+      isisfiles: 'ISIS Files'
+    }.fetch(repository_site)
   end
 
   def repository_home_path

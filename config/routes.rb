@@ -25,11 +25,17 @@ Rails.application.routes.draw do
     end
   end
 
+  namespace :isisfiles do
+    resource :catalog, only: [:index], controller: 'catalog' do
+      concerns :searchable
+      concerns :range_searchable
+    end
+  end
+
   match '/scholarspace/catalog', to: 'scholarspace/catalog#index',
         via: [:get, :post], as: :search_catalog
   get '/scholarspace/catalog/opensearch', to: 'scholarspace/catalog#opensearch',
       as: :opensearch_catalog
-
   devise_for :users, controllers: { omniauth_callbacks: 'users/omniauth_callbacks',
                                       sessions: 'users/sessions' }
   mount Hydra::RoleManagement::Engine => '/'
