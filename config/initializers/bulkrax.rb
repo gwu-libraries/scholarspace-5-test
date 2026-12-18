@@ -82,6 +82,12 @@ Rails.application.config.to_prepare do
        # from JournalIssue
        'volume' => {from: ['volume'], split: true },
        'issue' => {from: ['issue'], split: true },
+       # from IsisfilesArtifact
+       'title_romanized' => { from: ['title_romanized'], split: '\|' },
+       'contributor_romanized' => { from: ['contributor_romanized'], split: '\|' },
+       'corporate_contributor' => { from: ['corporate_contributor'], split: '\|' },
+       'corporate_contributor_romanized' => { from: ['corporate_contributor_romanized'], split: '\|' },
+       'date_created_islamic' => { from: ['date_created_islamic'], split: '\|' },
        # needed for Bulkrax
        'file' => { from: ['file'], split: '\;' },
        'parents' => { from: ['parents'], split: '\;', related_parents_field_mapping: true },
