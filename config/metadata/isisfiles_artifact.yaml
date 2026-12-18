@@ -1,0 +1,67 @@
+---
+attributes:
+  gw_affiliation:
+    type: string
+    multiple: true
+    form:
+      primary: false
+    index_keys:
+      - 'gw_affiliation_tesim'
+      - 'gw_affiliation_sim'
+    predicate: http://scholarspace.library.gwu.edu/ns#gwaffiliation
+  doi:
+    type: string
+    multiple: true
+    form:
+      primary: false
+    index_keys:
+      - 'doi_tesim'
+    predicate: http://scholarspace.library.gwu.edu/ns#doi
+  bulkrax_identifier:
+    type: string
+    multiple: false
+    form:
+      primary: false
+    index_keys:
+      - 'bulkrax_identifier_sim'
+    predicate: https://iro.bl.uk/resource#bulkraxIdentifier
+  title_romanized:
+    type: string
+    multiple: true
+    form:
+      primary: true
+    index_keys:
+      - 'title_romanized_tesim'
+    predicate: http://library.gwu.edu/ns#title_romanized
+  contributor_romanized:
+    type: string
+    multiple: true
+    form:
+      primary: true
+    index_keys:
+      - 'contributor_romanized_tesim'
+    predicate: http://library.gwu.edu/ns#contributor_romanized
+  corporate_contributor:
+    type: string
+    multiple: true
+    form:
+      primary: true
+    index_keys:
+      - 'corporate_contributor_tesim'
+    predicate: http://library.gwu.edu/ns#corporate_contributor
+  corporate_contributor_romanized:
+    type: string
+    multiple: true
+    form:
+      primary: true
+    index_keys:
+      - 'corporate_contributor_romanized_tesim'
+    predicate: http://library.gwu.edu/ns#corporate_contributor_romanized
+  date_created_islamic:
+    type: string
+    multiple: true
+    form:
+      primary: true
+    index_keys:
+      - 'date_created_islamic_tesim'
+    predicate: http://library.gwu.edu/ns#date_islamic_romanized
