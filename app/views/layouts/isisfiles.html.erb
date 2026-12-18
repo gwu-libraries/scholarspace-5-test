@@ -1,5 +1,9 @@
 <% content_for :repository_header do %>
-  <%= render 'shared/repository_masthead', show_search: false, site_name: 'The ISIS Files', home_path: '/isisfiles', subtitle_html: t('hyrax.footer.collection_from_html') %>
+  <%= render 'shared/repository_masthead',
+             show_search: !masthead_homepage?,
+             site_name: 'The ISIS Files',
+             home_path: '/isisfiles',
+             subtitle_html: t('hyrax.footer.collection_from_html') %>
 <% end %>
 
 <%= render template: 'layouts/repository' %>
