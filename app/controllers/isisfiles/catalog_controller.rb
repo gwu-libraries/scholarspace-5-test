@@ -11,7 +11,7 @@ class Isisfiles::CatalogController < ::CatalogController
     config.show_fields.clear
     config.search_fields.clear
 
-    config.add_facet_field 'human_readable_type_sim', label: 'Type', limit: 5
+    # config.add_facet_field 'human_readable_type_sim', label: 'Type', limit: 5
     config.add_facet_field 'resource_type_sim', label: 'Resource Type', limit: 5
     config.add_facet_field 'creator_sim', label: 'Creator', limit: 5
     config.add_facet_field 'contributor_sim', label: 'Contributor', limit: 5
