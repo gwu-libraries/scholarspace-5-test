@@ -20,6 +20,7 @@ Hyrax.config do |config|
   config.register_curation_concern :academic_document
   config.register_curation_concern :etd
   config.register_curation_concern :journal_issue
+  config.register_curation_concern :isisfiles_artifact
 
   config.disable_wings = true # not needed if ENV includes HYRAX_SKIP_WINGS=true
 
