@@ -308,6 +308,13 @@ Devise.setup do |config|
                     assertion_consumer_service_url: ENV.fetch('ISSUER', '') + 'users/auth/saml/callback',
                     private_key: ENV.fetch('SP_KEY', ''),
                     certificate: ENV.fetch('SP_CERT', ''),
+                    uid_attribute: 'emailAddress',
+                    attribute_statements: {
+                      email: ['emailAddress', 'mail', 'urn:oid:0.9.2342.19200300.100.1.3'],
+                      first_name: ['forenames', 'givenName', 'urn:oid:2.5.4.42'],
+                      last_name: ['surname', 'sn', 'urn:oid:2.5.4.4'],
+                      nickname: ['username', 'uid', 'urn:oid:0.9.2342.19200300.100.1.1']
+                    },
                     authn_context: nil,
                     request_attributes: {}
   else
@@ -319,6 +326,13 @@ Devise.setup do |config|
                     assertion_consumer_service_url: 'http://localhost:3000/users/auth/saml/callback',
                     private_key: 'key',
                     certificate: 'cert',
+                    uid_attribute: 'emailAddress',
+                    attribute_statements: {
+                      email: ['emailAddress', 'mail', 'urn:oid:0.9.2342.19200300.100.1.3'],
+                      first_name: ['forenames', 'givenName', 'urn:oid:2.5.4.42'],
+                      last_name: ['surname', 'sn', 'urn:oid:2.5.4.4'],
+                      nickname: ['username', 'uid', 'urn:oid:0.9.2342.19200300.100.1.1']
+                    },
                     request_attributes: {}
   end
   # ==> Turbolinks configuration
