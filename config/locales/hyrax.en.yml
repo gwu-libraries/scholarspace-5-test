@@ -81,3 +81,6 @@ en:
         description: An electronic thesis or dissertation.
       journal_issue:
         description: A journal issue deposited as a single work.
+      isisfiles_artifact:
+        name: ISIS Files Artifact
+        description: An item accessioned as part of the ISIS Files project.
