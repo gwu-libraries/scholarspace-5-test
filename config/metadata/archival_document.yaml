@@ -22,6 +22,115 @@
 #  `rails generate hyrax:work_resource ArchivalDocument`
 
 attributes:
+  aspace_ref_id:
+    type: string
+    multiple: false
+    form:
+      required: true
+      primary: true
+      display: false
+    index_keys:
+      - 'aspace_ref_id_sim'
+      - 'aspace_ref_id_tesim'
+    predicate: http://purl.org/dc/terms/identifier
+    display_label: Identifier
+  aspace_uri:
+    type: string
+    multiple: false
+    form:
+      required: true
+      primary: true
+      display: false
+    index_keys:
+      - 'aspace_uri_tesim'
+    predicate: http://purl.org/dc/terms/relation
+    display_label: Archival Component
+    view:
+      render_as: 'external_link'
+      html_dl: true
+  aspace_repository:
+    type: string
+    multiple: false
+    form:
+      required: true
+      primary: true
+      display: false
+    index_keys:
+      - 'aspace_repository_sim'
+      - 'aspace_repository_tesim'
+    predicate: http://purl.org/dc/terms/provenance
+    display_label: Repository
+    view:
+      render_as: 'faceted'
+      html_dl: true
+  aspace_resource:
+    type: string
+    multiple: false
+    form:
+      required: true
+      primary: true
+      display: false
+    index_keys:
+      - 'aspace_resource_sim'
+      - 'aspace_resource_tesim'
+    predicate: http://purl.org/dc/terms/isPartOf
+    display_label: Collection
+    view:
+      render_as: 'faceted'
+      html_dl: true
+  aspace_resource_uri:
+    type: string
+    multiple: false
+    form:
+      required: true
+      primary: true
+      display: false
+    index_keys:
+      - 'aspace_resource_uri_tesim'
+    predicate: http://purl.org/dc/terms/isPartOf
+    display_label: (Hidden / Link target)
+  archival_hierarchy:
+    type: hash
+    multiple: true
+    form:
+      required: false
+      primary: false
+      display: false
+    predicate: http://purl.org/dc/terms/isPartOf
+    display_label: Found In
+  date_expression:
+    type: string
+    multiple: true
+    form:
+      required: false
+      primary: true
+      display: false
+    index_keys:
+      - 'date_expression_tesim'
+    predicate: http://purl.org/dc/terms/date
+    display_label: Date
+  date_begin:
+    type: integer
+    multiple: false
+    form:
+      required: false
+      primary: true
+      display: false
+    index_keys:
+      - 'date_begin_isi'
+    predicate: http://purl.org/dc/terms/created
+    display_label: (Hidden)
+  date_end:
+    type: integer
+    multiple: false
+    form:
+      required: false
+      primary: true
+      display: false
+    index_keys:
+      - 'date_end_isi'
+    predicate: http://purl.org/dc/terms/created
+    display_label: (Hidden)
   gw_affiliation:
     type: string
     multiple: true
