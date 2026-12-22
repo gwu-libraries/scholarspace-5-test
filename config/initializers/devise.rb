@@ -300,7 +300,7 @@ Devise.setup do |config|
   #
   # for dev environments in production mode, this will create empty cert and key files
   # The fake values here prevent Rails from throwing an error during asset precompilation in the Docker build
-   if Rails.env.production?
+  if Rails.env.production?
     config.omniauth :saml,
                     idp_cert: ENV.fetch('IDP_CERT_PEM', ''),
                     idp_sso_service_url: ENV.fetch('IDP_SSO_URL', ''), #idp_slo_service_url: ENV['IDP_SLO_URL'],
